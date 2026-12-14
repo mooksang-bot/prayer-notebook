@@ -763,3 +763,15 @@ input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);fo
 .sound-toggle{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%}
 .sound-mark{font-size:1.4rem}
 .sound-toggle[aria-pressed="false"]{opacity:.6}
+/* 어른용 큰 글씨: 본문은 크게, 한 줄에 들어가야 하는 메뉴·머리·시간 버튼은 화면 폭에 맞춰 줄임 */
+:root{font-size:137.5%}
+@media (max-width:650px){
+  .brand{font-size:clamp(1rem,5.2vw,1.25rem)}
+  .navigation a{font-size:clamp(.82rem,4.3vw,1.05rem)!important;padding-inline:6px!important;min-width:0}
+  .navigation:has(.nav-add) a{font-size:clamp(.74rem,3.7vw,.95rem)!important}
+  .periods button{font-size:clamp(.8rem,4vw,1rem);padding-inline:4px;min-width:0;overflow-wrap:anywhere}
+  .app-main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+p,li,.topics li,#prayer-text p{line-height:1.7;word-break:keep-all;overflow-wrap:break-word}
+.card,dialog,.journey-copy{overflow-wrap:break-word}
