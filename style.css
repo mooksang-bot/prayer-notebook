@@ -756,5 +756,5 @@ input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);fo
 #person-dialog input,#person-dialog textarea{border-color:#d7c3ee;background:#fff}
 #person-dialog .primary-button{background:linear-gradient(125deg,#8556c3,#6640a4 66%,#7f48a0)!important;border-color:#5a3a90}
 /* 아이폰 상단 상태바(시계·노치) 밑으로 제목이 들어가 흐려 보이던 문제: 안전 영역만큼 내림 */
-.app-header{padding-top:env(safe-area-inset-top)}
+.app-header{padding-top:calc(env(safe-area-inset-top) + 28px)}
 .brand,.sound-toggle{opacity:1;filter:none;text-shadow:none}
