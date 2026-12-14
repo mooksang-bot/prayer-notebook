@@ -696,4 +696,4 @@ form textarea { resize: vertical; }
 @media (max-width: 650px){.master-add{bottom:calc(84px + env(safe-area-inset-bottom));right:12px;font-size:16px}}
 .master-add{display:none}
 .navigation .nav-add{color:#fff;background:linear-gradient(135deg,#9b5de5,#7a3fc4);font-weight:700}
-@media (max-width: 650px){.navigation a{width:min(32%,150px)}}
+@media (max-width: 650px){.navigation:has(.nav-add) a{width:min(32%,150px)}}
