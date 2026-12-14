@@ -171,7 +171,7 @@ function recordCompletion(data, date, key) {
   data.completions[date] ??= [];
   if (!data.completions[date].includes(key)) data.completions[date].push(key);
   // 그 시간에 기도한 말씀을 함께 남긴다(다니엘의 기도 제목 기록용).
-  const verse = sharedMeditation?.[key];
+  const verse = dailyVerse(key, date);
   if (verse) ((data.verses ??= {})[date] ??= {})[key] ??= { reference: verse.reference, text: verse.text };
 }
 
@@ -269,10 +269,19 @@ function renderHistory(date) {
   byId('history-empty').hidden = rows.length > 0;
 }
 
+// 오늘 날짜·시간대(아침·점심·저녁)에 맞는 기도 말씀. 날마다 세 구절씩 차례로 바뀐다.
+function dailyVerse(key, date = notebookClock().date) {
+  const list = window.DAILY_VERSES;
+  if (!list?.length) return sharedMeditation?.[key];
+  const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
+  const [reference, text] = list[(day * 3 + periodNames.indexOf(key)) % list.length];
+  return { reference, text };
+}
+
 function renderReading(key) {
   if (!key) return;
   const morning = key === 'morning';
-  const shared = sharedMeditation?.[key];
+  const shared = dailyVerse(key, visibleDate);
   byId('reading-title').textContent = prayers[key].label + ' 묵상 말씀';
   const reference = byId('meditation-reference');
   reference.textContent = shared?.reference ?? '';
