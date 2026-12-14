@@ -883,14 +883,25 @@ window.addEventListener('focus', refreshMeditation);
       return;
     }
     try {
-      localStorage.setItem(ENTER_KEY, role);
+      sessionStorage.setItem(ENTER_KEY, role); // 앱을 새로 열 때마다 입장 화면이 다시 나오게(같은 창 새로 고침은 유지)
       role === 'master' ? localStorage.setItem('my-prayer-notebook:master', '1') : localStorage.removeItem('my-prayer-notebook:master');
     } catch {}
     location.reload();
   });
   let entered = null;
-  try { entered = localStorage.getItem(ENTER_KEY); } catch {}
+  try { entered = sessionStorage.getItem(ENTER_KEY); localStorage.removeItem(ENTER_KEY); } catch {}
   gate.hidden = !!entered;
+  // 휴대폰에서 앱을 닫지 않고 다른 앱으로 갔다가 5분 넘게 지나 돌아와도 입장 화면부터
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) {
+      try { sessionStorage.removeItem(ENTER_KEY); } catch {}
+      gateForm.hidden = true;
+      gate.querySelector('.gate-icons').hidden = false;
+      gate.hidden = false;
+    }
+  });
   // 왼쪽 위 ✦ 를 누르면 입장 화면을 다시 띄워 마스터/일반을 바꿀 수 있다.
   document.querySelector('.brand-mark')?.addEventListener('click', event => {
     event.stopPropagation();
