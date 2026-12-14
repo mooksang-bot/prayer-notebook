@@ -417,7 +417,8 @@ function renderToday() {
     : !period ? '아침 기도는 오전 6시에 열려요.'
       : !canCheck ? prayers[period].label + ' 기도 체크는 ' + prayers[period].opensLabel + '에 열려요.' : '';
   renderHistory(date);
-  const scene = period ?? 'morning';
+  // 아침·점심 배경 그림(과 그 그림의 이야기)을 서로 바꿔 보여 준다.
+  const scene = { morning: 'midday', midday: 'morning' }[period ?? 'morning'] ?? period;
   const prayer = prayers[scene];
   const journey = byId('journey');
   const image = byId('journey-image');
