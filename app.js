@@ -353,8 +353,9 @@ async function refreshMeditation() {
   if (readingMeditation || document.hidden) return;
   readingMeditation = true;
   try {
-    const [topicRows, meditationRows, added] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀'),
-      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : []]);
+    const [topicRows, meditationRows, added, edits] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀'),
+      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : [],
+      sharedDb ? sharedDb.collection('edits').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : []]);
     // 앱에서 마스터가 추가한 기도제목(공유 저장소)도 시트 줄처럼 합친다.
     addedDocs = new Map();
     for (const entry of added) {
@@ -377,6 +378,11 @@ async function refreshMeditation() {
     for (const [label = '', reference = '', text = ''] of meditationRows) {
       const key = periodByLabel[label.trim()];
       if (key && text.trim()) meditation[key] = { reference: reference.trim(), text: text.trim() };
+    }
+    // 앱에서 고친 기도제목(edits/<사람 id>)이 있으면 그 사람의 기도제목을 통째로 바꾼다.
+    for (const edit of edits) {
+      const person = byName.get(edit.docId);
+      if (person && Array.isArray(edit.topics)) person.topics = edit.topics.filter(Boolean);
     }
     const sheet = { people: [...byName.values()].filter(p => p.topics.length), meditation };
     const json = JSON.stringify(sheet);
@@ -474,7 +480,7 @@ function renderPeople() {
     edit.type = 'button';
     edit.setAttribute('aria-label', person.name + ' 기도제목 수정');
     edit.hidden = !masterMode;
-    edit.addEventListener('click', () => window.open(SHEET_EDIT_URL, '_blank', 'noopener'));
+    edit.addEventListener('click', () => openEditor(person));
     const identity = element('div');
     identity.append(element('h2', person.name));
     if (person.day) identity.append(element('p', person.day, 'person-day'));
@@ -487,7 +493,7 @@ function renderPeople() {
       if (!window.confirm(person.name + ' 님의 기도제목을 삭제할까요?')) return;
       remove.disabled = true;
       try {
-        await Promise.all(ids.map(id => sharedDb.doc('topics/' + id).delete()));
+        await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()), sharedDb.doc('edits/' + person.id).delete().catch(() => {})]);
         playDrop();
         refreshMeditation();
       } catch {
@@ -536,7 +542,8 @@ function openEditor(person) {
   byId('person-title').textContent = person ? '기도제목 수정' : '이름·기도제목 추가';
   byId('person-name').value = person?.name ?? '';
   byId('person-topics').value = person?.topics.join('\n') ?? '';
-  byId('remove-person').hidden = !person;
+  byId('remove-person').hidden = true; // 삭제는 카드의 삭제 버튼으로
+  byId('person-name').readOnly = !!person; // 고칠 때 이름은 그대로(이름이 사람을 구분)
   dialog.showModal();
 }
 
@@ -642,6 +649,17 @@ form.addEventListener('submit', event => {
   const topics = byId('person-topics').value.split(/\r?\n/).map(topic => topic.trim()).filter(Boolean);
   if (!name || !topics.length) {
     (name ? byId('person-topics') : byId('person-name')).focus();
+    return;
+  }
+  if (editingId && sharedDb) {
+    // 앱 안에서 바로 고치기: 공유 저장소에 고친 기도제목을 저장 → 모든 사람 앱에 반영
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    button.textContent = '저장 중…';
+    sharedDb.doc('edits/' + editingId).set({ name, topics, at: Date.now() })
+      .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
+      .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
+      .finally(() => { button.disabled = false; button.textContent = '저장'; });
     return;
   }
   if (!editingId && sharedDb) {
