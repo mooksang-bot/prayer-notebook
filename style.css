@@ -691,3 +691,5 @@ form textarea { resize: vertical; }
   .card::before, .journey-copy::before, .card::after, .journey-copy::after, dialog::after,
   .periods button::after { animation: none !important; }
 }
+
+.master-add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:50;padding:14px 18px;font-size:17px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
