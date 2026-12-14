@@ -88,6 +88,7 @@ function readState() {
         date, periodNames.filter(key => allChecked(saved.people, new Set(checks?.[key]))),
       ])),
       importedBatches: Array.isArray(saved.importedBatches) ? saved.importedBatches : [],
+      verses: saved.verses && typeof saved.verses === 'object' ? saved.verses : {},
     };
   } catch {
     return null;
@@ -169,6 +170,9 @@ function writeChecks(data, date, checks) {
 function recordCompletion(data, date, key) {
   data.completions[date] ??= [];
   if (!data.completions[date].includes(key)) data.completions[date].push(key);
+  // 그 시간에 기도한 말씀을 함께 남긴다(다니엘의 기도 제목 기록용).
+  const verse = sharedMeditation?.[key];
+  if (verse) ((data.verses ??= {})[date] ??= {})[key] ??= { reference: verse.reference, text: verse.text };
 }
 
 function playDrop(celebrate = false) {
@@ -251,10 +255,14 @@ function renderHistory(date) {
   byId('next-week').disabled = historyWeekOffset === 0;
   const rows = week.filter(day => state.completions[day]?.length).map(day => {
     const row = element('li');
-    const label = element('span', '중보 기도 ' + dotted(day) + ' 완료', 'history-entry');
-    const sessions = periodNames.filter(key => state.completions[day].includes(key))
-      .map(key => prayers[key].label).join(' · ');
-    row.append(label, element('span', sessions, 'history-sessions'));
+    row.append(element('span', dotted(day) + ' 하루 세 번 기도', 'history-entry'));
+    for (const key of periodNames.filter(key => state.completions[day].includes(key))) {
+      const verse = state.verses?.[day]?.[key];
+      const line = element('div', '', 'history-verse');
+      line.append(element('b', prayers[key].label));
+      if (verse) line.append(element('span', ' ' + verse.reference + ' — ' + verse.text));
+      row.append(line);
+    }
     return row;
   });
   byId('history-list').replaceChildren(...rows);

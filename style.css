@@ -716,3 +716,6 @@ form textarea { resize: vertical; }
 .gate-box{box-sizing:border-box}
 .navigation a{white-space:nowrap}
 @media (max-width: 650px){.navigation:has(.nav-add) a{font-size:clamp(.78rem,3.6vw,.95rem);padding-left:6px;padding-right:6px}}
+.history-list li{flex-wrap:wrap}
+.history-verse{flex-basis:100%;font-size:.92rem;line-height:1.5;margin-top:4px;word-break:keep-all}
+.history-verse b{color:#6a3fb0;margin-right:4px}
