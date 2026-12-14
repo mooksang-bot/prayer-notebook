@@ -749,3 +749,9 @@ input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);fo
 .people-list .card{--panel-fill:linear-gradient(120deg,#eee5fb,#fcf9ff 65%,#fff1f6)!important;--panel-edge:linear-gradient(115deg,#b79fdf,#f6e8ff,#d7aee9,#ffd7b1)!important;--panel-glow:#e0bcff!important;border-radius:19px}
 .people-list .card::after{opacity:1!important;animation:revert!important}
 .people-list .card h2{color:#634a9a}
+/* 이름 추가 창: 저녁 기도 상자와 같은 모양 */
+#person-dialog{--panel-fill:linear-gradient(120deg,#eee5fb,#fcf9ff 65%,#fff1f6)!important;--panel-edge:linear-gradient(115deg,#b79fdf,#f6e8ff,#d7aee9,#ffd7b1)!important;--panel-glow:#e0bcff!important;border-radius:19px}
+#person-dialog::after{opacity:1!important;animation:revert!important}
+#person-dialog h2,#person-dialog label{color:#634a9a}
+#person-dialog input,#person-dialog textarea{border-color:#d7c3ee;background:#fff}
+#person-dialog .primary-button{background:linear-gradient(125deg,#8556c3,#6640a4 66%,#7f48a0)!important;border-color:#5a3a90}
