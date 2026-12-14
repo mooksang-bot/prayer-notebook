@@ -834,3 +834,11 @@ h1,h2,.brand-label{font-weight:800}
 .love-burst{position:fixed;z-index:202;font-size:26px;pointer-events:none;animation:burst 1.4s ease-out forwards}
 @keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--hx),var(--hy)) scale(1.2);opacity:0}}
 .cupid{font-size:128px}.cupid img{display:block;width:140px;height:140px}
+/* ChatGPT로 만든 천사·화살 4칸 시트: 날개 펄럭임, 화살 잔상 */
+.cupid-sprite{width:150px;height:164px;background:url(assets/angel-sprite.webp) 0 0/600px 164px no-repeat;animation:flap .42s steps(4) infinite}
+@keyframes flap{to{background-position:-600px 0}}
+.arrow-sprite{width:120px;height:30px;background:url(assets/arrow-sprite.webp) 0 0/480px 30px no-repeat;animation:arrowfx .3s steps(4) infinite}
+@keyframes arrowfx{to{background-position:-480px 0}}
+.cupid-arrow{transform-origin:120px 15px;animation:shoot2 .55s cubic-bezier(.3,.1,.6,1) forwards}
+@keyframes shoot2{from{transform:rotate(var(--rot))}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
+.cupid img{display:none}
