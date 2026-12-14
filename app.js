@@ -714,3 +714,20 @@ if (masterMode) {
   add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
   document.querySelector('.navigation').append(add);
 }
+
+// 휴대폰 홈 화면 앱·카톡 브라우저는 ?master 주소를 못 받으므로: 왼쪽 위 ✦ 표시를 5번 빨리 누르면 마스터 모드 켜기/끄기
+{
+  let taps = 0, timer;
+  document.querySelector('.brand-mark')?.addEventListener('click', event => {
+    event.stopPropagation();
+    taps++;
+    clearTimeout(timer);
+    timer = setTimeout(() => { taps = 0; }, 1500);
+    if (taps < 5) return;
+    taps = 0;
+    const on = !masterMode;
+    try { on ? localStorage.setItem('my-prayer-notebook:master', '1') : localStorage.removeItem('my-prayer-notebook:master'); } catch {}
+    alert(on ? '마스터 모드를 켰어요.' : '마스터 모드를 껐어요.');
+    location.reload();
+  });
+}
