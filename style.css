@@ -802,3 +802,4 @@ h1,h2,.brand-label{font-weight:800}
 .person-heading>div:first-child{flex:1 1 auto;min-width:0}
 .person-heading h2,#current-person,.current-person{white-space:nowrap;word-break:keep-all;font-size:clamp(1.05rem,5.4vw,1.4rem)}
 .person-heading .text-button{padding:6px 10px;font-size:.85rem;white-space:nowrap}
+.current-person h3,.person-heading h2{overflow-wrap:normal!important;white-space:nowrap;font-size:clamp(1.2rem,6.2vw,1.8rem)!important}
