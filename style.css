@@ -858,3 +858,9 @@ h1,h2,.brand-label{font-weight:800}
   animation:heartrun 2.4s linear infinite,heartsize .6s ease-in-out infinite alternate!important}
 @keyframes heartrun{0%{left:0;top:0}30%{left:100%;top:0}50%{left:100%;top:100%}80%{left:0;top:100%}100%{left:0;top:0}}
 @keyframes heartsize{from{transform:translate(-50%,-50%) scale(.7)}to{transform:translate(-50%,-50%) scale(1.35)}}
+/* 하트 더 잘 보이게: 테두리 선 위를 돌며 작게↔크게 */
+.navigation a{overflow:visible!important}
+.navigation a::after{font-size:22px!important;z-index:3;animation:heartrun 2.4s linear infinite,heartsize .5s ease-in-out infinite alternate!important}
+.navigation a::before{content:"❤";position:absolute;z-index:3;left:0;top:0;color:#ff7a95;font-size:16px;line-height:1;pointer-events:none;opacity:0;filter:drop-shadow(0 0 4px #ff3b5c);animation:heartrun 2.4s linear -1.2s infinite,heartsize .5s ease-in-out .25s infinite alternate}
+.navigation a[data-active]::before,.navigation a.neon::before,.navigation a:active::before{opacity:1}
+@keyframes heartsize{from{transform:translate(-50%,-50%) scale(.55)}to{transform:translate(-50%,-50%) scale(1.5)}}
