@@ -326,6 +326,8 @@ async function readSheet(name) {
   return parseCSV(text).slice(1);
 }
 
+// 공유 저장소 경로에는 ':' 를 못 쓴다(bad_path) → 'n:이름' 을 'n_이름' 으로
+const docKey = id => String(id).replace(/^n:/, 'n_');
 function personKey(name) { return 'n:' + name.normalize('NFC').replace(/\s+/g, ''); }
 
 function applySheet(sheet) {
@@ -382,13 +384,14 @@ async function refreshMeditation() {
     // 앱에서 고친 기도제목(edits/<사람 id>)이 있으면 그 사람의 기도제목을 통째로 바꾼다.
     // edits/<원래 id>: 기도제목·이름 바꾸기, deleted 면 목록에서 빼기(시트에 있어도)
     for (const edit of edits) {
-      const person = byName.get(edit.docId);
+      const key = edit.docId.replace(/^n_/, 'n:');
+      const person = byName.get(key);
       if (!person) continue;
-      if (edit.deleted) { byName.delete(edit.docId); continue; }
+      if (edit.deleted) { byName.delete(key); continue; }
       if (Array.isArray(edit.topics)) person.topics = edit.topics.filter(Boolean);
       const newName = (edit.name ?? '').trim();
       if (newName && newName !== person.name) {
-        byName.delete(edit.docId);
+        byName.delete(key);
         person.name = newName;
         person.id = personKey(newName);
         byName.set(person.id, person);
@@ -507,7 +510,7 @@ function renderPeople() {
         const key = person.origId ?? person.id;
         await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()),
           // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
-          sharedDb.doc('edits/' + key).set({ deleted: true, name: person.name, at: Date.now() })]);
+          sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
         refreshMeditation();
       } catch {
@@ -521,7 +524,7 @@ function renderPeople() {
     reset.title = '이 청년의 개인 비밀번호 초기화';
     reset.addEventListener('click', async () => {
       if (!window.confirm(person.name + ' 님의 비밀번호를 초기화할까요? 다음에 고칠 때 새로 정하게 됩니다.')) return;
-      try { await sharedDb.doc('pw/' + person.id).delete(); alert('초기화했어요.'); } catch { alert('초기화하지 못했어요.'); }
+      try { await sharedDb.doc('pw/' + docKey(person.id)).delete(); alert('초기화했어요.'); } catch { alert('초기화하지 못했어요.'); }
     });
     heading.append(identity, edit, remove, reset);
     card.append(heading, topicList(person.topics));
@@ -574,13 +577,13 @@ async function verifyOwner(name) {
   const hash = async pw => [...new Uint8Array(await crypto.subtle.digest('SHA-256',
     new TextEncoder().encode('prayer-notebook:' + id + ':' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('');
   let saved;
-  try { saved = (await sharedDb.doc('pw/' + id).get()).data()?.hash; } catch { alert('인터넷 연결을 확인해 주세요.'); return false; }
+  try { saved = (await sharedDb.doc('pw/' + docKey(id)).get()).data()?.hash; } catch { alert('인터넷 연결을 확인해 주세요.'); return false; }
   if (!saved) {
     const first = prompt(name + ' 님, 처음이에요. 내 기도제목을 지킬 비밀번호(숫자 4자리 이상)를 정해 주세요.');
     if (!first) return false;
     if (first.trim().length < 4) { alert('4자리 이상으로 정해 주세요.'); return false; }
     if (prompt('확인을 위해 한 번 더 입력해 주세요.') !== first) { alert('두 번 입력한 비밀번호가 달라요.'); return false; }
-    try { await sharedDb.doc('pw/' + id).set({ hash: await hash(first.trim()), at: Date.now() }); } catch { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
+    try { await sharedDb.doc('pw/' + docKey(id)).set({ hash: await hash(first.trim()), at: Date.now() }); } catch { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
   } else {
     const input = prompt(name + ' 님의 비밀번호를 입력해 주세요.');
     if (input == null) return false;
@@ -724,7 +727,7 @@ form.addEventListener('submit', event => {
     button.disabled = true;
     button.textContent = '저장 중…';
     const editing = state.people.find(person => person.id === editingId);
-    sharedDb.doc('edits/' + (editing?.origId ?? editingId)).set({ name, topics, at: Date.now() })
+    sharedDb.doc('edits/' + docKey((editing?.origId ?? editingId))).set({ name, topics, at: Date.now() })
       .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
       .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
       .finally(() => { button.disabled = false; button.textContent = '저장'; });
@@ -735,8 +738,8 @@ form.addEventListener('submit', event => {
     button.disabled = true;
     button.textContent = '저장 중…';
     // 전에 삭제한 이름을 다시 추가하면 '삭제됨' 표시를 지운다.
-    sharedDb.doc('edits/' + personKey(name)).get()
-      .then(snap => snap.data()?.deleted ? sharedDb.doc('edits/' + personKey(name)).delete() : null).catch(() => {})
+    sharedDb.doc('edits/' + docKey(personKey(name))).get()
+      .then(snap => snap.data()?.deleted ? sharedDb.doc('edits/' + docKey(personKey(name))).delete() : null).catch(() => {})
       .then(() => Promise.all(topics.map(topic => sharedDb.collection('topics').add({ name, day: '', topic, at: Date.now() }))))
       .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
       .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
