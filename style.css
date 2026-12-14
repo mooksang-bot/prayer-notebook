@@ -721,3 +721,27 @@ form textarea { resize: vertical; }
 .history-verse b{color:#6a3fb0;margin-right:4px}
 
 .prayer-history{display:none!important}
+
+/* ===== 부모님 테마(45~55세): 따뜻한 한지색, 짙은 숲색·금색, 큰 글씨, 반짝임 줄임 ===== */
+:root{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:120%;--ink:#2b2823;--muted:#5d564b;--purple:#2f5d50;--soft-purple:#e8efe9;--line:#e3d9c6;--surface:#fffdf8;background:#f6f0e4}
+body{background:linear-gradient(180deg,#f7f1e5 0%,#f3ecdf 60%,#efe6d4 100%);line-height:1.6}
+h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
+.app-header{background:#fffaf0;border-bottom:2px solid #d9c9a8}
+.navigation a{color:#3f3a31}
+.navigation a[data-active]{color:#fff;background:#2f5d50}
+@media (max-width:650px){.navigation{background:#fffaf0;border-top:2px solid #d9c9a8}}
+.brand-mark{color:#b8893b}
+.card,.journey-copy,dialog,.reading,.intercession,.prayer-history{--panel-fill:linear-gradient(180deg,#fffdf8,#fbf6ec)!important;--panel-edge:linear-gradient(120deg,#d9c39a,#efe2c4,#c9a96e)!important;--panel-glow:transparent!important;box-shadow:0 3px 10px rgba(80,60,20,.10)!important}
+.card::after,.journey-copy::after,dialog::after{opacity:0!important;animation:none!important}
+.primary-button{background:linear-gradient(180deg,#3a6e5f,#2f5d50)!important;color:#fff;border:1px solid #234a3f;box-shadow:0 2px 6px rgba(35,74,63,.3)!important;font-weight:700}
+.primary-button:hover{background:#264c41!important}
+.text-button,.close-button{background:#efe7d6;color:#2f5d50}
+.navigation .nav-add{background:linear-gradient(180deg,#c99a45,#b8893b)!important;color:#fff!important}
+dialog::backdrop{background:rgba(40,35,25,.55)}
+input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);font-size:1.05rem}
+.topics li,p{color:var(--ink)}
+.gate{background:linear-gradient(180deg,#f7f1e5,#efe6d4)}
+.gate-box h1{color:#2f5d50}
+.gate-icons button{border:2px solid #d2c3a3;color:#2b2823;background:#fffdf8;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-title{color:#2f5d50}
+.gate-form input{border-color:#d2c3a3}
