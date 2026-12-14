@@ -845,3 +845,9 @@ window.addEventListener('focus', refreshMeditation);
     gate.hidden = false;
   });
 }
+
+// 아래 메뉴를 누르면 잠깐 네온 빛
+for (const link of document.querySelectorAll('.navigation a')) link.addEventListener('pointerdown', () => {
+  link.classList.add('neon');
+  setTimeout(() => link.classList.remove('neon'), 600);
+});
