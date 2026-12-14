@@ -797,3 +797,8 @@ h1,h2,.brand-label{font-weight:800}
 /* 네온 빛 색: 빨강 */
 .navigation a::after{background:conic-gradient(from var(--nang),transparent 0 70%,#ffb3b3 80%,#ff3b3b 88%,#ffffff 92%,transparent 100%)!important;filter:drop-shadow(0 0 4px #ff3b3b) drop-shadow(0 0 8px #e00000)!important}
 .navigation a[data-active],.navigation a:active,.navigation a.neon{box-shadow:0 0 8px #ff3b3b66!important;border-color:#ff9a9a}
+/* 청년 이름 한 줄: 이름은 줄바꿈 없이, 버튼이 많으면 버튼이 아래 줄로 */
+.person-heading{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.person-heading>div:first-child{flex:1 1 auto;min-width:0}
+.person-heading h2,#current-person,.current-person{white-space:nowrap;word-break:keep-all;font-size:clamp(1.05rem,5.4vw,1.4rem)}
+.person-heading .text-button{padding:6px 10px;font-size:.85rem;white-space:nowrap}
