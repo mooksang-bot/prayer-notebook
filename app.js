@@ -549,8 +549,8 @@ function renderPeople() {
             setTimeout(() => angel.remove(), 1600);
             setTimeout(() => card.classList.add('collapse'), 500);
             setTimeout(() => { card.remove(); refreshMeditation(); }, 1400);
-          }, 550);
-        }, 1100);
+          }, 1200);
+        }, 700);
       } catch {
         alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
         remove.disabled = false;

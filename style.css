@@ -842,3 +842,6 @@ h1,h2,.brand-label{font-weight:800}
 .cupid-arrow{transform-origin:120px 15px;animation:shoot2 .55s cubic-bezier(.3,.1,.6,1) forwards}
 @keyframes shoot2{from{transform:rotate(var(--rot))}to{transform:translate(var(--dx),var(--dy)) rotate(var(--rot))}}
 .cupid img{display:none}
+/* 천사는 빠르게 날아오고(0.5초), 화살은 천천히(1.2초) */
+.cupid{animation:cupidin .5s cubic-bezier(.2,.8,.3,1) forwards,cupidbob .6s ease-in-out .5s infinite alternate}
+.cupid-arrow{animation:shoot2 1.2s cubic-bezier(.25,.1,.35,1) forwards}
