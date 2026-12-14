@@ -784,3 +784,13 @@ h1,h2,.brand-label{font-weight:800}
 .navigation a[data-active],.navigation a:active,.navigation a.neon{box-shadow:0 0 6px #7dffb0,0 0 14px #3dff8f,0 0 26px #1fd16b!important;border-color:#9dffc4}
 @keyframes navneon{0%,100%{box-shadow:0 0 6px #7dffb0,0 0 14px #3dff8f}50%{box-shadow:0 0 10px #b5ffd3,0 0 26px #3dff8f,0 0 40px #1fd16b}}
 .navigation a[data-active]{animation:navneon 2s ease-in-out infinite}
+/* 네온 빛이 테두리를 따라 도는 효과 */
+@property --nang{syntax:'<angle>';inherits:false;initial-value:0deg}
+.navigation a{position:relative;isolation:isolate}
+.navigation a::after{content:"";position:absolute;inset:-2px;border-radius:inherit;padding:3px;pointer-events:none;opacity:0;
+  background:conic-gradient(from var(--nang),transparent 0 70%,#b5ffd3 80%,#3dff8f 88%,#ffffff 92%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  filter:drop-shadow(0 0 4px #3dff8f) drop-shadow(0 0 8px #1fd16b);animation:navrun 1.6s linear infinite}
+.navigation a[data-active]::after,.navigation a.neon::after,.navigation a:active::after{opacity:1}
+@keyframes navrun{to{--nang:360deg}}
+.navigation a[data-active]{animation:none;box-shadow:0 0 8px #3dff8f66!important}
