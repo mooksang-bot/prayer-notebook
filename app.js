@@ -46,6 +46,7 @@ const SHEET_ID = '1JJuTngYpBpRnZPHRvd0N6DfXTdRnMj_z0gaXOhOIEZI';
 const SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit';
 const sheetURL = name => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
   '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(name) + '&t=' + Date.now();
+const sharedDb = window.createSharedDb?.('prayer-notebook');
 const sheetCacheKey = 'my-prayer-notebook:sheet';
 const periodByLabel = { '아침': 'morning', '점심': 'midday', '정오': 'midday', '저녁': 'evening' };
 let state = readState() ?? emptyState();
@@ -333,7 +334,10 @@ async function refreshMeditation() {
   if (readingMeditation || document.hidden) return;
   readingMeditation = true;
   try {
-    const [topicRows, meditationRows] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀')]);
+    const [topicRows, meditationRows, added] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀'),
+      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => d.data())).catch(() => []) : []]);
+    // 앱에서 마스터가 추가한 기도제목(공유 저장소)도 시트 줄처럼 합친다.
+    for (const entry of added) topicRows.push([entry.name ?? '', entry.day ?? '', entry.topic ?? '']);
     const byName = new Map();
     for (const [name = '', day = '', topic = ''] of topicRows) {
       const cleanName = name.trim();
@@ -482,7 +486,7 @@ function render() {
 function openEditor(person) {
   playDrop();
   editingId = person?.id;
-  byId('person-title').textContent = person ? '기도제목 수정' : '청년 추가';
+  byId('person-title').textContent = person ? '기도제목 수정' : '이름·기도제목 추가';
   byId('person-name').value = person?.name ?? '';
   byId('person-topics').value = person?.topics.join('\n') ?? '';
   byId('remove-person').hidden = !person;
@@ -581,8 +585,8 @@ byId('sound-toggle').addEventListener('click', () => {
   update(data => { data.sound = !data.sound; });
   playDrop();
 });
-byId('new-person').textContent = '✎ 구글 시트에서 고치기';
-byId('new-person').addEventListener('click', () => window.open(SHEET_EDIT_URL, '_blank', 'noopener'));
+byId('new-person').textContent = '＋ 이름·기도제목 추가';
+byId('new-person').addEventListener('click', () => openEditor());
 byId('start-person').addEventListener('click', () => openEditor());
 byId('cancel-person').addEventListener('click', () => dialog.close());
 form.addEventListener('submit', event => {
@@ -591,6 +595,16 @@ form.addEventListener('submit', event => {
   const topics = byId('person-topics').value.split(/\r?\n/).map(topic => topic.trim()).filter(Boolean);
   if (!name || !topics.length) {
     (name ? byId('person-topics') : byId('person-name')).focus();
+    return;
+  }
+  if (masterMode && !editingId && sharedDb) {
+    const button = form.querySelector('[type=submit]');
+    button.disabled = true;
+    button.textContent = '저장 중…';
+    Promise.all(topics.map(topic => sharedDb.collection('topics').add({ name, day: '', topic, at: Date.now() })))
+      .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
+      .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
+      .finally(() => { button.disabled = false; button.textContent = '저장'; });
     return;
   }
   update(data => {
