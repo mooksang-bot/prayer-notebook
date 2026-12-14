@@ -758,3 +758,8 @@ input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);fo
 /* 아이폰 상단 상태바(시계·노치) 밑으로 제목이 들어가 흐려 보이던 문제: 안전 영역만큼 내림 */
 .app-header{padding-top:calc(env(safe-area-inset-top) + 40px)}
 .brand,.sound-toggle{opacity:1;filter:none;text-shadow:none}
+/* 소리: 글자 대신 스피커 아이콘만 */
+#sound-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sound-toggle{width:44px;height:44px;padding:0!important;justify-content:center;border-radius:50%}
+.sound-mark{font-size:1.4rem}
+.sound-toggle[aria-pressed="false"]{opacity:.6}
