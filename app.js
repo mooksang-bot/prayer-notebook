@@ -671,7 +671,7 @@ async function refreshPublishedApp() {
   if (!appVersion || checkingVersion || document.hidden || dialog.open || nameDialog.open || meditationDialog.open || memoryOnly) return;
   checkingVersion = true;
   try {
-    const response = await fetch('version.json', { cache: 'no-store' });
+    const response = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!response.ok) return;
     const { version } = await response.json();
     if (!/^[a-f0-9]{16}$/.test(version) || version === appVersion || dialog.open || nameDialog.open || meditationDialog.open || memoryOnly || document.hidden) return;
@@ -695,7 +695,8 @@ document.addEventListener('visibilitychange', refreshMeditation);
 dialog.addEventListener('close', refreshPublishedApp);
 nameDialog.addEventListener('close', refreshPublishedApp);
 meditationDialog.addEventListener('close', refreshPublishedApp);
-if (appVersion) setInterval(refreshPublishedApp, 30_000);
+window.addEventListener('focus', refreshPublishedApp);
+if (appVersion) setInterval(refreshPublishedApp, 15_000);
 try {
   const cached = JSON.parse(localStorage.getItem(sheetCacheKey));
   if (cached?.people) applySheet(cached); else render();
