@@ -47,6 +47,7 @@ const SHEET_EDIT_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/
 const sheetURL = name => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID +
   '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(name) + '&t=' + Date.now();
 const sharedDb = window.createSharedDb?.('prayer-notebook');
+let addedDocs = new Map(); // 사람(personKey) → 앱에서 추가한 기도제목 문서 id들
 const sheetCacheKey = 'my-prayer-notebook:sheet';
 const periodByLabel = { '아침': 'morning', '점심': 'midday', '정오': 'midday', '저녁': 'evening' };
 let state = readState() ?? emptyState();
@@ -353,9 +354,14 @@ async function refreshMeditation() {
   readingMeditation = true;
   try {
     const [topicRows, meditationRows, added] = await Promise.all([readSheet('기도제목'), readSheet('묵상말씀'),
-      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => d.data())).catch(() => []) : []]);
+      sharedDb ? sharedDb.collection('topics').get().then(s => s.docs.map(d => ({ ...d.data(), docId: d.id }))).catch(() => []) : []]);
     // 앱에서 마스터가 추가한 기도제목(공유 저장소)도 시트 줄처럼 합친다.
-    for (const entry of added) topicRows.push([entry.name ?? '', entry.day ?? '', entry.topic ?? '']);
+    addedDocs = new Map();
+    for (const entry of added) {
+      topicRows.push([entry.name ?? '', entry.day ?? '', entry.topic ?? '']);
+      const id = personKey((entry.name ?? '').trim());
+      addedDocs.set(id, [...(addedDocs.get(id) ?? []), entry.docId]);
+    }
     const byName = new Map();
     for (const [name = '', day = '', topic = ''] of topicRows) {
       const cleanName = name.trim();
@@ -376,7 +382,8 @@ async function refreshMeditation() {
     const json = JSON.stringify(sheet);
     let cached = '';
     try { cached = localStorage.getItem(sheetCacheKey) ?? ''; localStorage.setItem(sheetCacheKey, json); } catch {}
-    if (json !== cached || sharedMeditation === undefined) applySheet(sheet);
+    if (json !== cached || sharedMeditation === undefined) applySheet(sheet)
+    else renderPeople(); // 삭제 버튼(addedDocs) 갱신
   } catch {
     if (sharedMeditation === undefined) {
       meditationUnavailable = true;
@@ -471,7 +478,24 @@ function renderPeople() {
     const identity = element('div');
     identity.append(element('h2', person.name));
     if (person.day) identity.append(element('p', person.day, 'person-day'));
-    heading.append(identity, edit);
+    // 앱에서 추가한 기도제목만 지울 수 있다(구글 시트에 적은 것은 시트에서).
+    const ids = addedDocs.get(person.id) ?? [];
+    const remove = element('button', '삭제', 'text-button remove-button');
+    remove.type = 'button';
+    remove.hidden = !ids.length || !sharedDb;
+    remove.addEventListener('click', async () => {
+      if (!window.confirm(person.name + ' 님의 기도제목을 삭제할까요?')) return;
+      remove.disabled = true;
+      try {
+        await Promise.all(ids.map(id => sharedDb.doc('topics/' + id).delete()));
+        playDrop();
+        refreshMeditation();
+      } catch {
+        alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
+        remove.disabled = false;
+      }
+    });
+    heading.append(identity, edit, remove);
     card.append(heading, topicList(person.topics));
     return card;
   });
