@@ -731,8 +731,8 @@ h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Gowun Batang",se
 .navigation a[data-active]{color:#fff;background:#2f5d50}
 @media (max-width:650px){.navigation{background:#fffaf0;border-top:2px solid #d9c9a8}}
 .brand-mark{color:#b8893b}
-.card,.journey-copy,dialog,.reading,.intercession,.prayer-history{--panel-fill:linear-gradient(180deg,#fffdf8,#fbf6ec)!important;--panel-edge:linear-gradient(120deg,#d9c39a,#efe2c4,#c9a96e)!important;--panel-glow:transparent!important;box-shadow:0 3px 10px rgba(80,60,20,.10)!important}
-.card::after,.journey-copy::after,dialog::after{opacity:0!important;animation:none!important}
+.card,dialog,.reading,.intercession,.prayer-history{--panel-fill:linear-gradient(180deg,#fffdf8,#fbf6ec)!important;--panel-edge:linear-gradient(120deg,#d9c39a,#efe2c4,#c9a96e)!important;--panel-glow:transparent!important;box-shadow:0 3px 10px rgba(80,60,20,.10)!important}
+.card::after,dialog::after{opacity:0!important;animation:none!important}
 .primary-button{background:linear-gradient(180deg,#3a6e5f,#2f5d50)!important;color:#fff;border:1px solid #234a3f;box-shadow:0 2px 6px rgba(35,74,63,.3)!important;font-weight:700}
 .primary-button:hover{background:#264c41!important}
 .text-button,.close-button{background:#efe7d6;color:#2f5d50}
