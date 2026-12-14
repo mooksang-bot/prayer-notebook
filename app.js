@@ -516,8 +516,10 @@ function renderPeople() {
         const card = remove.closest('.card');
         if (!card) { refreshMeditation(); return; }
         const box = card.getBoundingClientRect();
-        const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
-        const ax = Math.max(8, box.left - 10), ay = Math.max(8, cy - 90);
+        // 효과의 중심 = 방금 누른 삭제 버튼 자리
+        const hitBox = remove.getBoundingClientRect();
+        const cx = hitBox.left + hitBox.width / 2, cy = hitBox.top + hitBox.height / 2;
+        const ax = Math.min(Math.max(8, cx - 190), innerWidth - 140), ay = Math.min(Math.max(8, cy - 170), innerHeight - 140);
         const fx = (cls, html, x, y) => {
           const el = document.createElement('div');
           el.className = cls; el.innerHTML = html;
@@ -527,9 +529,10 @@ function renderPeople() {
         const angel = fx('cupid', '👼', ax, ay);
         card.classList.add('aimed');
         setTimeout(() => {
-          const arrow = fx('cupid-arrow', '<svg viewBox="0 0 80 20" width="80" height="20"><line x1="2" y1="10" x2="66" y2="10" stroke="#b8893b" stroke-width="3"/><path d="M2 10 L10 3 M2 10 L10 17" stroke="#e05a7a" stroke-width="3" fill="none"/><path d="M66 10 L58 3 Q78 10 58 17 Z" fill="#e0245e"/></svg>', ax + 50, ay + 40);
-          arrow.style.setProperty('--dx', (cx - ax - 90) + 'px');
-          arrow.style.setProperty('--dy', (cy - ay - 50) + 'px');
+          const arrow = fx('cupid-arrow', '<svg viewBox="0 0 80 20" width="80" height="20" style="transform:rotate(var(--rot,0));transform-origin:66px 10px"><line x1="2" y1="10" x2="66" y2="10" stroke="#b8893b" stroke-width="3"/><path d="M2 10 L10 3 M2 10 L10 17" stroke="#e05a7a" stroke-width="3" fill="none"/><path d="M66 10 L58 3 Q78 10 58 17 Z" fill="#e0245e"/></svg>', ax + 100, ay + 80);
+          arrow.style.setProperty('--dx', (cx - ax - 100 - 66) + 'px');
+          arrow.style.setProperty('--dy', (cy - ay - 80 - 10) + 'px');
+          arrow.style.setProperty('--rot', Math.atan2(cy - ay - 90, cx - ax - 166) + 'rad');
           setTimeout(() => {
             arrow.remove();
             card.classList.add('hit');
