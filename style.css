@@ -833,4 +833,4 @@ h1,h2,.brand-label{font-weight:800}
 @keyframes hitfade{0%{transform:scale(1)}15%{transform:scale(1.04) rotate(1deg)}30%{transform:scale(.97) rotate(-1deg)}100%{transform:scale(.7);opacity:0;filter:blur(3px)}}
 .love-burst{position:fixed;z-index:202;font-size:26px;pointer-events:none;animation:burst 1.4s ease-out forwards}
 @keyframes burst{0%{transform:translate(0,0) scale(.3);opacity:1}70%{opacity:1}100%{transform:translate(var(--hx),var(--hy)) scale(1.2);opacity:0}}
-.cupid{font-size:128px}
+.cupid{font-size:128px}.cupid img{display:block;width:140px;height:140px}

@@ -526,10 +526,10 @@ function renderPeople() {
           el.style.left = x + 'px'; el.style.top = y + 'px';
           document.body.append(el); return el;
         };
-        const angel = fx('cupid', '👼', ax, ay);
+        const angel = fx('cupid', '<img src="assets/cupid.svg" alt="" width="140" height="140">', ax, ay);
         card.classList.add('aimed');
         setTimeout(() => {
-          const arrow = fx('cupid-arrow', '<svg viewBox="0 0 80 20" width="80" height="20" style="transform:rotate(var(--rot,0));transform-origin:66px 10px"><line x1="2" y1="10" x2="66" y2="10" stroke="#b8893b" stroke-width="3"/><path d="M2 10 L10 3 M2 10 L10 17" stroke="#e05a7a" stroke-width="3" fill="none"/><path d="M66 10 L58 3 Q78 10 58 17 Z" fill="#e0245e"/></svg>', ax + 100, ay + 80);
+          const arrow = fx('cupid-arrow', '<svg viewBox="0 0 80 20" width="80" height="20" style="transform:rotate(var(--rot,0));transform-origin:66px 10px;overflow:visible"><defs><linearGradient id="shaft" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d08a"/><stop offset="1" stop-color="#a8702a"/></linearGradient><radialGradient id="heartg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ffd0dc"/><stop offset=".5" stop-color="#ff4f7b"/><stop offset="1" stop-color="#b0123f"/></radialGradient></defs><path d="M2 4 L14 10 L2 16 L7 10 Z" fill="#ff9ab8" stroke="#e05a7a" stroke-width="1"/><path d="M8 3 L18 10 L8 17 L12 10 Z" fill="#ffc2d4" stroke="#e05a7a" stroke-width="1"/><rect x="8" y="8.5" width="54" height="3" rx="1.5" fill="url(#shaft)"/><path d="M68 17 C60 11 58 6 62 4 C64.5 3 66.5 4.5 68 6.5 C69.5 4.5 71.5 3 74 4 C78 6 76 11 68 17 Z" transform="rotate(-90 68 10) translate(0 -1)" fill="url(#heartg)" stroke="#8a0f33" stroke-width=".8"/><circle cx="66" cy="6.5" r="1.4" fill="#fff" opacity=".8"/></svg>', ax + 100, ay + 80);
           arrow.style.setProperty('--dx', (cx - ax - 100 - 66) + 'px');
           arrow.style.setProperty('--dy', (cy - ay - 80 - 10) + 'px');
           arrow.style.setProperty('--rot', Math.atan2(cy - ay - 90, cx - ax - 166) + 'rad');
