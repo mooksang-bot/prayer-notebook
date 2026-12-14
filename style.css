@@ -745,3 +745,7 @@ input,textarea{background:#fffdf8;border:1.5px solid #d2c3a3;color:var(--ink);fo
 .gate-icons button{border:2px solid #d2c3a3;color:#2b2823;background:#fffdf8;box-shadow:0 4px 12px rgba(80,60,20,.12)}
 .gate-title{color:#2f5d50}
 .gate-form input{border-color:#d2c3a3}
+/* 기도제목 카드: 저녁 기도 상자와 같은 모양 */
+.people-list .card{--panel-fill:linear-gradient(120deg,#eee5fb,#fcf9ff 65%,#fff1f6)!important;--panel-edge:linear-gradient(115deg,#b79fdf,#f6e8ff,#d7aee9,#ffd7b1)!important;--panel-glow:#e0bcff!important;border-radius:19px}
+.people-list .card::after{opacity:1!important;animation:revert!important}
+.people-list .card h2{color:#634a9a}
