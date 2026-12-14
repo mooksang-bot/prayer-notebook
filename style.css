@@ -712,3 +712,7 @@ form textarea { resize: vertical; }
 .gate-error{color:#d33;margin:0}
 .gate-actions{display:flex;gap:10px;justify-content:center}
 .gate-back{padding:10px 18px;border:1px solid #d9c2f2;border-radius:12px;background:#fff;cursor:pointer}
+.gate-icons button{white-space:nowrap;font-size:clamp(.95rem,4.2vw,1.15rem);min-width:0}
+.gate-box{box-sizing:border-box}
+.navigation a{white-space:nowrap}
+@media (max-width: 650px){.navigation:has(.nav-add) a{font-size:clamp(.78rem,3.6vw,.95rem);padding-left:6px;padding-right:6px}}
