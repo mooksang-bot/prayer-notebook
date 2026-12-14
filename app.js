@@ -479,7 +479,7 @@ function renderPeople() {
     const edit = element('button', '수정', 'text-button');
     edit.type = 'button';
     edit.setAttribute('aria-label', person.name + ' 기도제목 수정');
-    edit.hidden = !masterMode;
+    edit.hidden = !canEdit(person);
     edit.addEventListener('click', () => openEditor(person));
     const identity = element('div');
     identity.append(element('h2', person.name));
@@ -488,7 +488,7 @@ function renderPeople() {
     const ids = addedDocs.get(person.id) ?? [];
     const remove = element('button', '삭제', 'text-button remove-button');
     remove.type = 'button';
-    remove.hidden = !ids.length || !sharedDb;
+    remove.hidden = !ids.length || !sharedDb || !canEdit(person);
     remove.addEventListener('click', async () => {
       if (!window.confirm(person.name + ' 님의 기도제목을 삭제할까요?')) return;
       remove.disabled = true;
@@ -536,14 +536,27 @@ function render() {
   else renderPeople();
 }
 
+// 마스터는 모두, 청년은 자기 이름(수첩 이름)의 기도제목만 고칠 수 있다.
+// shortcut: 화면에서만 막는 규칙, 저장소 쪽 확인은 없음. 악의적 수정까지 막으려면 서버에서 이름 확인 필요.
+const isMine = person => !!state.name && personKey(state.name) === personKey(person.name);
+const canEdit = person => masterMode || isMine(person);
+
 function openEditor(person) {
+  if (!masterMode && !person) {
+    // 청년은 자기 이름으로만 추가: 이름이 없으면 먼저 이름을 넣게 한다.
+    if (!state.name) { alert('먼저 왼쪽 위 제목을 눌러 내 이름을 넣어 주세요.'); byId('open-name').click(); return; }
+    const mine = state.people.find(isMine);
+    if (mine) return openEditor(mine);
+  }
   playDrop();
   editingId = person?.id;
   byId('person-title').textContent = person ? '기도제목 수정' : '이름·기도제목 추가';
   byId('person-name').value = person?.name ?? '';
   byId('person-topics').value = person?.topics.join('\n') ?? '';
   byId('remove-person').hidden = true; // 삭제는 카드의 삭제 버튼으로
-  byId('person-name').readOnly = !!person; // 고칠 때 이름은 그대로(이름이 사람을 구분)
+  byId('person-name').readOnly = !!person || !masterMode; // 고칠 때·청년은 이름 고정
+  if (!person && !masterMode) byId('person-name').value = state.name;
+  byId('person-title').textContent = person ? (isMine(person) && !masterMode ? '내 기도제목 수정' : '기도제목 수정') : masterMode ? '이름·기도제목 추가' : '내 기도제목 추가';
   dialog.showModal();
 }
 
@@ -639,7 +652,7 @@ byId('sound-toggle').addEventListener('click', () => {
   update(data => { data.sound = !data.sound; });
   playDrop();
 });
-byId('new-person').textContent = '＋ 이름·기도제목 추가';
+byId('new-person').textContent = masterMode ? '＋ 이름·기도제목 추가' : '✎ 내 기도제목';
 byId('new-person').addEventListener('click', () => openEditor());
 byId('start-person').addEventListener('click', () => openEditor());
 byId('cancel-person').addEventListener('click', () => dialog.close());
@@ -650,6 +663,10 @@ form.addEventListener('submit', event => {
   if (!name || !topics.length) {
     (name ? byId('person-topics') : byId('person-name')).focus();
     return;
+  }
+  if (!masterMode) {
+    const target = editingId ? state.people.find(person => person.id === editingId) : { name };
+    if (!target || !isMine(target)) { alert('자기 기도제목만 고칠 수 있어요.'); return; }
   }
   if (editingId && sharedDb) {
     // 앱 안에서 바로 고치기: 공유 저장소에 고친 기도제목을 저장 → 모든 사람 앱에 반영
@@ -775,7 +792,7 @@ window.addEventListener('focus', refreshMeditation);
 {
   const add = element('a', '', 'nav-add');
   add.href = '#';
-  add.innerHTML = '<span aria-hidden="true">＋</span> 이름 추가';
+  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
   add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
   document.querySelector('.navigation').append(add);
 }
