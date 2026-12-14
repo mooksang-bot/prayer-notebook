@@ -271,8 +271,10 @@ function renderHistory(date) {
 
 // 오늘 날짜·시간대(아침·점심·저녁)에 맞는 기도 말씀. 날마다 세 구절씩 차례로 바뀐다.
 function dailyVerse(key, date = notebookClock().date) {
+  // 구글 시트 묵상말씀 칸에 적은 말씀이 있으면 그것이 먼저, 비어 있으면 매일 바뀌는 말씀.
+  if (sharedMeditation?.[key]?.text) return sharedMeditation[key];
   const list = window.DAILY_VERSES;
-  if (!list?.length) return sharedMeditation?.[key];
+  if (!list?.length) return undefined;
   const day = Math.floor(Date.parse(date + 'T00:00:00Z') / 86400000);
   const [reference, text] = list[(day * 3 + periodNames.indexOf(key)) % list.length];
   return { reference, text };
