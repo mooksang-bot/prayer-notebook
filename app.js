@@ -512,7 +512,10 @@ function renderPeople() {
           // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
           sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
-        refreshMeditation();
+        // 사라지는 효과: 카드가 흐려지며 작아지고 접힌 뒤 목록 새로 고침
+        const card = remove.closest('.card');
+        card?.classList.add('vanish');
+        setTimeout(() => { card?.remove(); refreshMeditation(); }, 750);
       } catch {
         alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
         remove.disabled = false;
