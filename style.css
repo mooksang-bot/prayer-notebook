@@ -719,3 +719,5 @@ form textarea { resize: vertical; }
 .history-list li{flex-wrap:wrap}
 .history-verse{flex-basis:100%;font-size:.92rem;line-height:1.5;margin-top:4px;word-break:keep-all}
 .history-verse b{color:#6a3fb0;margin-right:4px}
+
+.prayer-history{display:none!important}
