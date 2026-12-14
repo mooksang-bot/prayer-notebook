@@ -476,7 +476,7 @@ function renderPeople() {
     return card;
   });
   byId('people-list').replaceChildren(...cards);
-  byId('new-person').hidden = !masterMode;
+  byId('new-person').hidden = false;
   byId('people-empty').hidden = cards.length > 0;
 }
 
@@ -620,7 +620,7 @@ form.addEventListener('submit', event => {
     (name ? byId('person-topics') : byId('person-name')).focus();
     return;
   }
-  if (masterMode && !editingId && sharedDb) {
+  if (!editingId && sharedDb) {
     const button = form.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = '저장 중…';
@@ -729,8 +729,8 @@ void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
 
-// 마스터 모드: 아래 메뉴(저녁 기도·기도제목) 옆에 이름 추가 버튼
-if (masterMode) {
+// 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터·일반 모두
+{
   const add = element('a', '', 'nav-add');
   add.href = '#';
   add.innerHTML = '<span aria-hidden="true">＋</span> 이름 추가';
