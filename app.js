@@ -512,22 +512,40 @@ function renderPeople() {
           // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
           sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
-        // 사라지는 효과: 카드가 종이비행기로 접혀 천천히 날아간다
+        // 사라지는 효과: 아기 천사가 날아와 화살을 쏘면 카드가 하트로 흩어지며 사라진다
         const card = remove.closest('.card');
         if (!card) { refreshMeditation(); return; }
         const box = card.getBoundingClientRect();
-        card.classList.add('fold');
+        const cx = box.left + box.width / 2, cy = box.top + box.height / 2;
+        const ax = Math.max(8, box.left - 10), ay = Math.max(8, cy - 90);
+        const fx = (cls, html, x, y) => {
+          const el = document.createElement('div');
+          el.className = cls; el.innerHTML = html;
+          el.style.left = x + 'px'; el.style.top = y + 'px';
+          document.body.append(el); return el;
+        };
+        const angel = fx('cupid', '👼', ax, ay);
+        card.classList.add('aimed');
         setTimeout(() => {
-          const plane = document.createElement('div');
-          plane.className = 'paper-plane';
-          plane.innerHTML = '<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M4 30 L60 6 L40 58 L30 36 Z" fill="#fffdf8" stroke="#8a7a5a" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 36 L60 6 M30 36 L26 50 L36 44" fill="#efe6d4" stroke="#8a7a5a" stroke-width="1.4" stroke-linejoin="round"/></svg>';
-          plane.style.left = (box.left + box.width / 2 - 36) + 'px';
-          plane.style.top = (box.top + box.height / 2 - 36) + 'px';
-          document.body.append(plane);
-          card.classList.add('collapse');
-          setTimeout(() => plane.remove(), 3200);
-          setTimeout(() => { card.remove(); refreshMeditation(); }, 900);
-        }, 900);
+          const arrow = fx('cupid-arrow', '<svg viewBox="0 0 80 20" width="80" height="20"><line x1="2" y1="10" x2="66" y2="10" stroke="#b8893b" stroke-width="3"/><path d="M2 10 L10 3 M2 10 L10 17" stroke="#e05a7a" stroke-width="3" fill="none"/><path d="M66 10 L58 3 Q78 10 58 17 Z" fill="#e0245e"/></svg>', ax + 50, ay + 40);
+          arrow.style.setProperty('--dx', (cx - ax - 90) + 'px');
+          arrow.style.setProperty('--dy', (cy - ay - 50) + 'px');
+          setTimeout(() => {
+            arrow.remove();
+            card.classList.add('hit');
+            for (let k = 0; k < 14; k++) {
+              const h = fx('love-burst', ['💗', '💖', '✨', '💕'][k % 4], cx - 12, cy - 12);
+              const a = (Math.PI * 2 * k) / 14;
+              h.style.setProperty('--hx', Math.cos(a) * (70 + Math.random() * 60) + 'px');
+              h.style.setProperty('--hy', Math.sin(a) * (60 + Math.random() * 50) - 30 + 'px');
+              setTimeout(() => h.remove(), 1400);
+            }
+            angel.classList.add('leave');
+            setTimeout(() => angel.remove(), 1600);
+            setTimeout(() => card.classList.add('collapse'), 500);
+            setTimeout(() => { card.remove(); refreshMeditation(); }, 1400);
+          }, 550);
+        }, 1100);
       } catch {
         alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
         remove.disabled = false;
