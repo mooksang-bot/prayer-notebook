@@ -69,7 +69,6 @@ let meditationRevision = 0;
 let masterMode = false;
 try {
   const params = new URLSearchParams(location.search);
-  if (params.has('master')) localStorage.setItem('my-prayer-notebook:master', '1');
   if (params.has('guest')) localStorage.removeItem('my-prayer-notebook:master');
   masterMode = localStorage.getItem('my-prayer-notebook:master') === '1';
 } catch {}
@@ -715,19 +714,68 @@ if (masterMode) {
   document.querySelector('.navigation').append(add);
 }
 
-// 휴대폰 홈 화면 앱·카톡 브라우저는 ?master 주소를 못 받으므로: 왼쪽 위 ✦ 표시를 5번 빨리 누르면 마스터 모드 켜기/끄기
+// 입장 화면: 마스터(069182)·일반(9182) 비밀번호. 비밀번호 원문 대신 SHA-256 값만 둔다.
+// shortcut: 공개 사이트라 브라우저에서 우회 가능한 가벼운 잠금, 진짜 보안이 필요하면 서버 확인으로 바꾼다.
 {
-  let taps = 0, timer;
+  const ENTER_KEY = 'my-prayer-notebook:entered';
+  const HASH = {
+    master: 'b2d0d004240c36dc26b9de22fc5955e424735512203bf1d219db75e4243d20c8',
+    guest: '92830841b2701a157ddf3f64eef2d392c992cf47d62ee624dec35ed31a1d7be3',
+  };
+  const sha = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  const gate = document.createElement('div');
+  gate.className = 'gate';
+  gate.innerHTML = `<div class="gate-box">
+    <h1>✦ 나의 기도 수첩</h1>
+    <div class="gate-icons">
+      <button type="button" data-role="master"><span>👑</span>마스터 모드</button>
+      <button type="button" data-role="guest"><span>🙏</span>일반 입장</button>
+    </div>
+    <form class="gate-form" hidden>
+      <p class="gate-title"></p>
+      <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호">
+      <p class="gate-error" hidden>비밀번호가 맞지 않아요.</p>
+      <div class="gate-actions"><button type="button" class="gate-back">뒤로</button><button type="submit" class="primary-button">들어가기</button></div>
+    </form></div>`;
+  document.body.append(gate);
+  const gateForm = gate.querySelector('.gate-form');
+  const input = gateForm.querySelector('input');
+  let role;
+  for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
+    role = button.dataset.role;
+    gate.querySelector('.gate-icons').hidden = true;
+    gateForm.hidden = false;
+    gateForm.querySelector('.gate-title').textContent = button.textContent.trim() + ' 비밀번호';
+    gateForm.querySelector('.gate-error').hidden = true;
+    input.value = '';
+    input.focus();
+  });
+  gateForm.querySelector('.gate-back').addEventListener('click', () => {
+    gateForm.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+  });
+  gateForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (await sha(input.value.trim()) !== HASH[role]) {
+      gateForm.querySelector('.gate-error').hidden = false;
+      input.select();
+      return;
+    }
+    try {
+      localStorage.setItem(ENTER_KEY, role);
+      role === 'master' ? localStorage.setItem('my-prayer-notebook:master', '1') : localStorage.removeItem('my-prayer-notebook:master');
+    } catch {}
+    location.reload();
+  });
+  let entered = null;
+  try { entered = localStorage.getItem(ENTER_KEY); } catch {}
+  gate.hidden = !!entered;
+  // 왼쪽 위 ✦ 를 누르면 입장 화면을 다시 띄워 마스터/일반을 바꿀 수 있다.
   document.querySelector('.brand-mark')?.addEventListener('click', event => {
     event.stopPropagation();
-    taps++;
-    clearTimeout(timer);
-    timer = setTimeout(() => { taps = 0; }, 1500);
-    if (taps < 5) return;
-    taps = 0;
-    const on = !masterMode;
-    try { on ? localStorage.setItem('my-prayer-notebook:master', '1') : localStorage.removeItem('my-prayer-notebook:master'); } catch {}
-    alert(on ? '마스터 모드를 켰어요.' : '마스터 모드를 껐어요.');
-    location.reload();
+    gateForm.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+    gate.hidden = false;
   });
 }
