@@ -705,10 +705,11 @@ void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
 
-// 마스터 모드: 어느 화면에서나 보이는 추가 버튼(오른쪽 아래)
+// 마스터 모드: 아래 메뉴(저녁 기도·기도제목) 옆에 이름 추가 버튼
 if (masterMode) {
-  const fab = element('button', '＋ 이름·기도제목 추가', 'primary-button master-add');
-  fab.type = 'button';
-  fab.addEventListener('click', () => openEditor());
-  document.body.append(fab);
+  const add = element('a', '', 'nav-add');
+  add.href = '#';
+  add.innerHTML = '<span aria-hidden="true">＋</span> 이름 추가';
+  add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
+  document.querySelector('.navigation').append(add);
 }
