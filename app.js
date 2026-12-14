@@ -490,6 +490,7 @@ function renderPeople() {
     remove.type = 'button';
     remove.hidden = !ids.length || !sharedDb || !canEdit(person);
     remove.addEventListener('click', async () => {
+      if (!(await verifyOwner(person.name))) return;
       if (!window.confirm(person.name + ' 님의 기도제목을 삭제할까요?')) return;
       remove.disabled = true;
       try {
@@ -501,7 +502,15 @@ function renderPeople() {
         remove.disabled = false;
       }
     });
-    heading.append(identity, edit, remove);
+    const reset = element('button', '🔑 초기화', 'text-button');
+    reset.type = 'button';
+    reset.hidden = !masterMode || !sharedDb;
+    reset.title = '이 청년의 개인 비밀번호 초기화';
+    reset.addEventListener('click', async () => {
+      if (!window.confirm(person.name + ' 님의 비밀번호를 초기화할까요? 다음에 고칠 때 새로 정하게 됩니다.')) return;
+      try { await sharedDb.doc('pw/' + person.id).delete(); alert('초기화했어요.'); } catch { alert('초기화하지 못했어요.'); }
+    });
+    heading.append(identity, edit, remove, reset);
     card.append(heading, topicList(person.topics));
     return card;
   });
@@ -541,13 +550,41 @@ function render() {
 const isMine = person => !!state.name && personKey(state.name) === personKey(person.name);
 const canEdit = person => masterMode || isMine(person);
 
-function openEditor(person) {
+// 청년 개인 비밀번호: 공유 저장소 pw/<사람 id> 에 해시만 저장. 처음 고칠 때 정하고, 맞히면 이 휴대폰은 기억.
+// shortcut: 짧은 비밀번호 해시라 마음먹고 풀면 풀림, 교회 안 가벼운 잠금용.
+async function verifyOwner(name) {
+  if (masterMode) return true;
+  const id = personKey(name);
+  const remembered = 'my-prayer-notebook:verified:' + id;
+  try { if (localStorage.getItem(remembered) === '1') return true; } catch {}
+  if (!sharedDb) return false;
+  const hash = async pw => [...new Uint8Array(await crypto.subtle.digest('SHA-256',
+    new TextEncoder().encode('prayer-notebook:' + id + ':' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let saved;
+  try { saved = (await sharedDb.doc('pw/' + id).get()).data()?.hash; } catch { alert('인터넷 연결을 확인해 주세요.'); return false; }
+  if (!saved) {
+    const first = prompt(name + ' 님, 처음이에요. 내 기도제목을 지킬 비밀번호(숫자 4자리 이상)를 정해 주세요.');
+    if (!first) return false;
+    if (first.trim().length < 4) { alert('4자리 이상으로 정해 주세요.'); return false; }
+    if (prompt('확인을 위해 한 번 더 입력해 주세요.') !== first) { alert('두 번 입력한 비밀번호가 달라요.'); return false; }
+    try { await sharedDb.doc('pw/' + id).set({ hash: await hash(first.trim()), at: Date.now() }); } catch { alert('저장하지 못했어요. 다시 해 주세요.'); return false; }
+  } else {
+    const input = prompt(name + ' 님의 비밀번호를 입력해 주세요.');
+    if (input == null) return false;
+    if (await hash(input.trim()) !== saved) { alert('비밀번호가 맞지 않아요. 잊었으면 마스터에게 초기화를 부탁하세요.'); return false; }
+  }
+  try { localStorage.setItem(remembered, '1'); } catch {}
+  return true;
+}
+
+async function openEditor(person) {
   if (!masterMode && !person) {
     // 청년은 자기 이름으로만 추가: 이름이 없으면 먼저 이름을 넣게 한다.
     if (!state.name) { alert('먼저 왼쪽 위 제목을 눌러 내 이름을 넣어 주세요.'); byId('open-name').click(); return; }
     const mine = state.people.find(isMine);
     if (mine) return openEditor(mine);
   }
+  if (!masterMode && !(await verifyOwner(person?.name ?? state.name))) return;
   playDrop();
   editingId = person?.id;
   byId('person-title').textContent = person ? '기도제목 수정' : '이름·기도제목 추가';
