@@ -484,8 +484,10 @@ function render() {
   }
   byId('sound-toggle').setAttribute('aria-pressed', String(state.sound));
   byId('sound-label').textContent = state.sound ? '소리 켜짐' : '소리 꺼짐';
-  byId('notebook-name').textContent = state.name;
-  byId('notebook-name').hidden = !state.name;
+  // 이름을 넣으면 "나의 기도 수첩" 대신 "○○ 기도수첩"으로 보인다.
+  byId('brand-title').textContent = state.name ? state.name + ' 기도수첩' : '나의 기도 수첩';
+  document.title = byId('brand-title').textContent;
+  byId('notebook-name').hidden = true;
   if (page === 'today') renderToday();
   else renderPeople();
 }
