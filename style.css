@@ -847,3 +847,8 @@ h1,h2,.brand-label{font-weight:800}
 .cupid-arrow{animation:shoot2 1.2s cubic-bezier(.25,.1,.35,1) forwards}
 .cupid-sprite{animation-duration:.7s}
 .cupid-arrow{transform-origin:114px 16px}
+/* 명중 하트 폭죽 크게 */
+@keyframes burst{0%{transform:translate(0,0) scale(.2) rotate(0);opacity:1}25%{transform:translate(calc(var(--hx)*.6),calc(var(--hy)*.6)) scale(1.5) rotate(-12deg);opacity:1}100%{transform:translate(var(--hx),calc(var(--hy) + 60px)) scale(1) rotate(15deg);opacity:0}}
+.love-burst{filter:drop-shadow(0 0 6px #ff7aa8)}
+.love-ring{position:fixed;z-index:201;width:60px;height:60px;border-radius:50%;pointer-events:none;border:6px solid #ff5c8a;box-shadow:0 0 24px #ff7aa8,inset 0 0 18px #ffd0de;animation:ring .9s ease-out forwards}
+@keyframes ring{from{transform:scale(.2);opacity:1}to{transform:scale(6);opacity:0;border-width:1px}}

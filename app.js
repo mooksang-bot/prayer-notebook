@@ -540,12 +540,18 @@ function renderPeople() {
           setTimeout(() => {
             arrow.remove();
             card.classList.add('hit');
-            for (let k = 0; k < 14; k++) {
-              const h = fx('love-burst', ['💗', '💖', '✨', '💕'][k % 4], cx - 12, cy - 12);
-              const a = (Math.PI * 2 * k) / 14;
-              h.style.setProperty('--hx', Math.cos(a) * (70 + Math.random() * 60) + 'px');
-              h.style.setProperty('--hy', Math.sin(a) * (60 + Math.random() * 50) - 30 + 'px');
-              setTimeout(() => h.remove(), 1400);
+            // 명중: 빛 고리 + 큰 하트 폭죽 30개
+            const ring = fx('love-ring', '', cx - 30, cy - 30);
+            setTimeout(() => ring.remove(), 900);
+            for (let k = 0; k < 30; k++) {
+              const h = fx('love-burst', ['💗', '💖', '✨', '💕', '❤️', '💘'][k % 6], cx - 20, cy - 20);
+              const a = (Math.PI * 2 * k) / 30 + Math.random() * 0.3;
+              const dist = 120 + Math.random() * 140;
+              h.style.setProperty('--hx', Math.cos(a) * dist + 'px');
+              h.style.setProperty('--hy', Math.sin(a) * dist - 40 + 'px');
+              h.style.fontSize = (28 + Math.random() * 26) + 'px';
+              h.style.animationDuration = (1.4 + Math.random() * 0.6) + 's';
+              setTimeout(() => h.remove(), 2100);
             }
             angel.classList.add('leave');
             setTimeout(() => angel.remove(), 1600);
