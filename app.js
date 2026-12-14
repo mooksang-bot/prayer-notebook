@@ -506,6 +506,9 @@ function renderPeople() {
       if (!(await verifyOwner(person.name))) return;
       if (!window.confirm(person.name + ' 님의 이름과 기도제목을 모두 삭제할까요?')) return;
       remove.disabled = true;
+      // 확인 직후 버튼 자리를 기억(저장하는 동안 목록이 새로 그려지면 버튼 위치를 잃는다)
+      const hitBox = remove.getBoundingClientRect();
+      const cardEl = remove.closest('.card');
       try {
         const key = person.origId ?? person.id;
         await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()),
@@ -513,11 +516,10 @@ function renderPeople() {
           sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
         // 사라지는 효과: 아기 천사가 날아와 화살을 쏘면 카드가 하트로 흩어지며 사라진다
-        const card = remove.closest('.card');
+        const card = cardEl?.isConnected ? cardEl : document.querySelector('.people-list .card.aimed') ?? cardEl;
         if (!card) { refreshMeditation(); return; }
         const box = card.getBoundingClientRect();
         // 효과의 중심 = 방금 누른 삭제 버튼 자리
-        const hitBox = remove.getBoundingClientRect();
         const cx = hitBox.left + hitBox.width / 2, cy = hitBox.top + hitBox.height / 2;
         const ax = Math.min(Math.max(8, cx - 190), innerWidth - 140), ay = Math.min(Math.max(8, cy - 170), innerHeight - 140);
         const fx = (cls, html, x, y) => {
@@ -532,8 +534,8 @@ function renderPeople() {
           // 화살: ChatGPT로 만든 4칸 시트(날아가는 잔상·반짝임). 화살 끝(오른쪽 가운데)이 삭제 버튼에 꽂히게.
           const sx = ax + 70, sy = ay + 62;
           const arrow = fx('cupid-arrow', '<div class="arrow-sprite"></div>', sx, sy);
-          arrow.style.setProperty('--dx', (cx - sx - 120) + 'px');
-          arrow.style.setProperty('--dy', (cy - sy - 15) + 'px');
+          arrow.style.setProperty('--dx', (cx - sx - 114) + 'px');
+          arrow.style.setProperty('--dy', (cy - sy - 16) + 'px');
           arrow.style.setProperty('--rot', Math.atan2(cy - sy - 15, cx - sx - 120) + 'rad');
           setTimeout(() => {
             arrow.remove();
