@@ -512,10 +512,22 @@ function renderPeople() {
           // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
           sharedDb.doc('edits/' + docKey(key)).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
-        // 사라지는 효과: 카드가 흐려지며 작아지고 접힌 뒤 목록 새로 고침
+        // 사라지는 효과: 카드가 종이비행기로 접혀 천천히 날아간다
         const card = remove.closest('.card');
-        card?.classList.add('vanish');
-        setTimeout(() => { card?.remove(); refreshMeditation(); }, 750);
+        if (!card) { refreshMeditation(); return; }
+        const box = card.getBoundingClientRect();
+        card.classList.add('fold');
+        setTimeout(() => {
+          const plane = document.createElement('div');
+          plane.className = 'paper-plane';
+          plane.innerHTML = '<svg viewBox="0 0 64 64" width="72" height="72" aria-hidden="true"><path d="M4 30 L60 6 L40 58 L30 36 Z" fill="#fffdf8" stroke="#8a7a5a" stroke-width="1.6" stroke-linejoin="round"/><path d="M30 36 L60 6 M30 36 L26 50 L36 44" fill="#efe6d4" stroke="#8a7a5a" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+          plane.style.left = (box.left + box.width / 2 - 36) + 'px';
+          plane.style.top = (box.top + box.height / 2 - 36) + 'px';
+          document.body.append(plane);
+          card.classList.add('collapse');
+          setTimeout(() => plane.remove(), 3200);
+          setTimeout(() => { card.remove(); refreshMeditation(); }, 900);
+        }, 900);
       } catch {
         alert('삭제하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.');
         remove.disabled = false;
