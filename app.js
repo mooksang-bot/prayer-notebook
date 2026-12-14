@@ -369,7 +369,7 @@ async function refreshMeditation() {
       const cleanTopic = topic.trim();
       if (!cleanName) continue;
       const id = personKey(cleanName);
-      if (!byName.has(id)) byName.set(id, { id, name: cleanName, day: day.trim(), topics: [] });
+      if (!byName.has(id)) byName.set(id, { id, origId: id, name: cleanName, day: day.trim(), topics: [] });
       const person = byName.get(id);
       if (!person.day && day.trim()) person.day = day.trim();
       if (cleanTopic) person.topics.push(cleanTopic);
@@ -380,9 +380,19 @@ async function refreshMeditation() {
       if (key && text.trim()) meditation[key] = { reference: reference.trim(), text: text.trim() };
     }
     // 앱에서 고친 기도제목(edits/<사람 id>)이 있으면 그 사람의 기도제목을 통째로 바꾼다.
+    // edits/<원래 id>: 기도제목·이름 바꾸기, deleted 면 목록에서 빼기(시트에 있어도)
     for (const edit of edits) {
       const person = byName.get(edit.docId);
-      if (person && Array.isArray(edit.topics)) person.topics = edit.topics.filter(Boolean);
+      if (!person) continue;
+      if (edit.deleted) { byName.delete(edit.docId); continue; }
+      if (Array.isArray(edit.topics)) person.topics = edit.topics.filter(Boolean);
+      const newName = (edit.name ?? '').trim();
+      if (newName && newName !== person.name) {
+        byName.delete(edit.docId);
+        person.name = newName;
+        person.id = personKey(newName);
+        byName.set(person.id, person);
+      }
     }
     const sheet = { people: [...byName.values()].filter(p => p.topics.length), meditation };
     const json = JSON.stringify(sheet);
@@ -485,16 +495,19 @@ function renderPeople() {
     identity.append(element('h2', person.name));
     if (person.day) identity.append(element('p', person.day, 'person-day'));
     // 앱에서 추가한 기도제목만 지울 수 있다(구글 시트에 적은 것은 시트에서).
-    const ids = addedDocs.get(person.id) ?? [];
+    const ids = addedDocs.get(person.origId ?? person.id) ?? [];
     const remove = element('button', '삭제', 'text-button remove-button');
     remove.type = 'button';
-    remove.hidden = !ids.length || !sharedDb || !canEdit(person);
+    remove.hidden = !sharedDb || (masterMode ? false : !ids.length || !canEdit(person));
     remove.addEventListener('click', async () => {
       if (!(await verifyOwner(person.name))) return;
-      if (!window.confirm(person.name + ' 님의 기도제목을 삭제할까요?')) return;
+      if (!window.confirm(person.name + ' 님의 이름과 기도제목을 모두 삭제할까요?')) return;
       remove.disabled = true;
       try {
-        await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()), sharedDb.doc('edits/' + person.id).delete().catch(() => {})]);
+        const key = person.origId ?? person.id;
+        await Promise.all([...ids.map(id => sharedDb.doc('topics/' + id).delete()),
+          // 시트에 적힌 사람은 지울 수 없으니 '삭제됨' 표시로 앱에서 감춘다.
+          sharedDb.doc('edits/' + key).set({ deleted: true, name: person.name, at: Date.now() })]);
         playDrop();
         refreshMeditation();
       } catch {
@@ -591,7 +604,7 @@ async function openEditor(person) {
   byId('person-name').value = person?.name ?? '';
   byId('person-topics').value = person?.topics.join('\n') ?? '';
   byId('remove-person').hidden = true; // 삭제는 카드의 삭제 버튼으로
-  byId('person-name').readOnly = !!person || !masterMode; // 고칠 때·청년은 이름 고정
+  byId('person-name').readOnly = !masterMode; // 마스터는 이름도 고칠 수 있음, 청년은 이름 고정
   if (!person && !masterMode) byId('person-name').value = state.name;
   byId('person-title').textContent = person ? (isMine(person) && !masterMode ? '내 기도제목 수정' : '기도제목 수정') : masterMode ? '이름·기도제목 추가' : '내 기도제목 추가';
   dialog.showModal();
@@ -710,7 +723,8 @@ form.addEventListener('submit', event => {
     const button = form.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = '저장 중…';
-    sharedDb.doc('edits/' + editingId).set({ name, topics, at: Date.now() })
+    const editing = state.people.find(person => person.id === editingId);
+    sharedDb.doc('edits/' + (editing?.origId ?? editingId)).set({ name, topics, at: Date.now() })
       .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
       .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
       .finally(() => { button.disabled = false; button.textContent = '저장'; });
@@ -720,7 +734,10 @@ form.addEventListener('submit', event => {
     const button = form.querySelector('[type=submit]');
     button.disabled = true;
     button.textContent = '저장 중…';
-    Promise.all(topics.map(topic => sharedDb.collection('topics').add({ name, day: '', topic, at: Date.now() })))
+    // 전에 삭제한 이름을 다시 추가하면 '삭제됨' 표시를 지운다.
+    sharedDb.doc('edits/' + personKey(name)).get()
+      .then(snap => snap.data()?.deleted ? sharedDb.doc('edits/' + personKey(name)).delete() : null).catch(() => {})
+      .then(() => Promise.all(topics.map(topic => sharedDb.collection('topics').add({ name, day: '', topic, at: Date.now() }))))
       .then(() => { dialog.close(); playDrop(); refreshMeditation(); })
       .catch(() => alert('저장하지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'))
       .finally(() => { button.disabled = false; button.textContent = '저장'; });
