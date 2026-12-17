@@ -971,3 +971,9 @@ dialog .tap-check{position:fixed}
   75%{border-color:#4fc3ff;box-shadow:0 0 6px #4fc3ff,0 0 18px #4fc3ffaa,0 0 34px #4fc3ff55}
   100%{border-color:#ff4fd8;box-shadow:0 0 6px #ff4fd8,0 0 16px #ff4fd8aa,0 0 30px #ff4fd855}}
 @media (prefers-reduced-motion:reduce){.gate-icons button[data-role]{animation:none}}
+/* 입장 화면 말씀 상자: 네온·블링 분위기에 맞춤 */
+.gate-verse{position:relative;overflow:hidden;border:3px solid #ffd84f!important;border-left-width:3px!important;background:linear-gradient(135deg,#fff8e6,#fff0f7,#eefcff)!important;color:#2b2823!important;font-weight:600;animation:gate-neon 3s linear infinite;animation-delay:-.75s}
+.gate-verse::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:bling-shine 3.4s ease-in-out infinite;pointer-events:none}
+.gate-verse::before{content:"✨";position:absolute;right:10px;top:8px;animation:bling-star 1.8s ease-in-out infinite}
+.gate-verse cite{display:inline-block!important;margin-top:10px!important;padding:4px 14px;border-radius:999px;background:linear-gradient(120deg,#2f8f6f,#4cc38a,#f5c542,#4cc38a,#2f8f6f);background-size:300% 100%;animation:bling-bg 5s linear infinite;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:reduce){.gate-verse,.gate-verse::after,.gate-verse::before,.gate-verse cite{animation:none!important}}
