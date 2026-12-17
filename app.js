@@ -1237,6 +1237,6 @@ document.addEventListener('click', event => {
   const tick = element('span', '✔', 'tap-check');
   tick.style.left = Math.min(innerWidth - 34, box.right - 16) + 'px';
   tick.style.top = Math.max(4, box.top - 14) + 'px';
-  document.body.append(tick);
+  (target.closest('dialog[open]') ?? document.querySelector('dialog[open]') ?? document.body).append(tick); // 열린 창 위에도 보이게
   setTimeout(() => tick.remove(), 900);
 }, true);
