@@ -869,3 +869,16 @@ h1,h2,.brand-label{font-weight:800}
 .navigation a::before{font-size:20px}
 /* 기도 내용은 줄바꿈해서 화면 안에 */
 .current-person li,.current-person ul,.current-person ol,.person-card li{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;max-width:100%}
+/* 마스터 기도 현황 창 */
+.status-dialog{width:min(92vw,440px);border:0;border-radius:22px;padding:20px 18px;background:#fffaf0;color:#2b2b2b;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.status-dialog::backdrop{background:rgba(30,40,35,.45)}
+.status-dialog h2{margin:0;font-size:1.3rem;color:#2f5d50}
+.status-date{margin:4px 0 12px;color:#777;font-size:.9rem}
+.status-dialog table{width:100%;border-collapse:collapse;font-size:1rem}
+.status-dialog th{color:#2f5d50;font-size:.9rem;padding:6px 2px;border-bottom:2px solid #e3d9c4}
+.status-dialog td{text-align:center;padding:9px 2px;border-bottom:1px solid #eee4d2}
+.status-dialog td:first-child{text-align:left;font-weight:700;white-space:nowrap}
+.status-dialog .ok{color:#2f8a5a;font-size:1.2rem}.status-dialog .part{color:#b8893b;font-weight:700}.status-dialog .no{color:#bbb}
+.status-help{font-size:.82rem;color:#888;margin:12px 0}
+.status-close{width:100%;padding:12px;border:0;border-radius:14px;background:#2f5d50;color:#fff;font-size:1rem;font-weight:700}
+.navigation:has(.nav-status) a{flex:1 1 0;width:auto!important;min-width:0;font-size:clamp(.74rem,3.3vw,1rem)!important;padding-inline:3px!important;gap:2px}

@@ -833,7 +833,7 @@ byId('check-prayer').addEventListener('click', () => {
     complete = allChecked(data.people, new Set(updated));
     if (complete) recordCompletion(data, date, period);
   });
-  if (added) playDrop(complete);
+  if (added) { playDrop(complete); reportProgress(date); }
   if (byId('check-prayer').hidden) byId('current-person').focus();
 });
 
@@ -982,3 +982,39 @@ for (const link of document.querySelectorAll('.navigation a')) link.addEventList
   link.classList.add('neon');
   setTimeout(() => link.classList.remove('neon'), 600);
 });
+
+// 일반 입장한 사람의 오늘 아침·점심·저녁 기도 진행을 공유 저장소에 남긴다(마스터 현황 창용).
+function reportProgress(date) {
+  if (!sharedDb || masterMode || !state.name) return;
+  const total = state.people.length;
+  const doc = { name: state.name, date, total, at: Date.now() };
+  for (const key of periodNames) doc[key] = checkedFor(state, date, key).length;
+  sharedDb.doc('checkins/' + date + '_' + docKey(personKey(state.name))).set(doc).catch(() => {});
+}
+
+// 마스터 전용: 일반 입장한 분들의 오늘 기도 현황
+if (masterMode && sharedDb) {
+  const box = document.createElement('dialog');
+  box.className = 'status-dialog';
+  document.body.append(box);
+  const show = async () => {
+    const { date } = notebookClock();
+    box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + '</p><p>불러오는 중…</p>';
+    if (!box.open) box.showModal();
+    let rows = [];
+    try { rows = (await sharedDb.collection('checkins').get()).docs.map(d => d.data()).filter(r => r.date === date); } catch {}
+    const mark = (n, t) => n >= t && t ? '<b class="ok">✔</b>' : n ? '<span class="part">' + n + '/' + t + '</span>' : '<span class="no">–</span>';
+    box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + ' · ' + rows.length + '명</p>' +
+      (rows.length ? '<table><tr><th>이름</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
+        rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr><td>' + element('span', r.name).outerHTML + '</td>' +
+          periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
+        : '<p>아직 오늘 기도한 분이 없어요.</p>') +
+      '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p><button type="button" class="status-close">닫기</button>';
+    box.querySelector('.status-close').onclick = () => box.close();
+  };
+  const link = element('a', '', 'nav-add nav-status');
+  link.href = '#';
+  link.innerHTML = '<span aria-hidden="true">✔</span> 기도 현황';
+  link.addEventListener('click', event => { event.preventDefault(); show(); });
+  document.querySelector('.navigation').append(link);
+}
