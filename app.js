@@ -896,7 +896,7 @@ window.addEventListener('focus', refreshMeditation);
   const add = element('a', '', 'nav-add');
   add.href = '#';
   add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
-  add.addEventListener('click', event => { event.preventDefault(); openEditor(); });
+  add.addEventListener('click', event => { event.preventDefault(); masterMode ? openEditor() : openMine(); });
   document.querySelector('.navigation').append(add);
 }
 
@@ -1136,4 +1136,30 @@ if (sharedDb) {
   });
   load();
   setInterval(load, 60_000);
+}
+
+// 동역자: 「내 기도」를 누르면 내가 입력한 기도제목 목록부터 보여 준다.
+const mineDialog = document.createElement('dialog');
+mineDialog.className = 'status-dialog';
+document.body.append(mineDialog);
+async function openMine() {
+  if (!state.name) { openEditor(); return; }
+  const me = state.people.find(isMine);
+  mineDialog.innerHTML = '<h2>내 기도제목</h2>';
+  const topics = element('ul', '', 'mine-list');
+  topics.append(...(me?.topics?.length ? me.topics.map(t => element('li', t)) : [element('li', '아직 입력한 기도제목이 없어요.', 'together-empty')]));
+  const edit = element('button', me ? '✎ 기도제목 수정' : '＋ 기도제목 입력', 'status-close');
+  edit.type = 'button';
+  edit.onclick = () => { mineDialog.close(); openEditor(me); };
+  mineDialog.append(topics, edit, element('h2', '함께 기도해 주세요에 올린 글', 'status-sub'));
+  const posts = element('ul', '', 'mine-list');
+  posts.append(element('li', '불러오는 중…', 'together-empty'));
+  const close = element('button', '닫기', 'status-close mine-close');
+  close.type = 'button';
+  close.onclick = () => mineDialog.close();
+  mineDialog.append(posts, close);
+  if (!mineDialog.open) mineDialog.showModal();
+  let rows = [];
+  try { rows = (await sharedDb.collection('requests').get()).docs.map(d => d.data()).filter(r => personKey(r.name) === personKey(state.name)); } catch {}
+  posts.replaceChildren(...(rows.length ? rows.sort((a, b) => b.at - a.at).map(r => element('li', r.text)) : [element('li', '아직 올린 글이 없어요.', 'together-empty')]));
 }
