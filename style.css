@@ -930,3 +930,5 @@ h1,h2,.brand-label{font-weight:800}
   body:has(.nav-pray) .app-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
 }
 .together{scroll-margin-top:90px}
+.mine-list+.status-close{margin-bottom:8px}
+.status-dialog .note-share{margin-top:0}

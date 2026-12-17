@@ -1162,29 +1162,34 @@ if (sharedDb) {
 const mineDialog = document.createElement('dialog');
 mineDialog.className = 'status-dialog';
 document.body.append(mineDialog);
+let mineRun = 0;
 async function openMine() {
   if (!state.name) { openEditor(); return; }
+  const run = ++mineRun; // 두 번 눌려도 마지막 한 번만 그린다(중복 방지)
   const me = state.people.find(isMine);
-  mineDialog.innerHTML = '<h2>내 기도제목</h2>';
-  let notes = [];
-  try { notes = (await sharedDb.collection('notes').get()).docs.map(d => d.data()).filter(r => personKey(r.name) === personKey(state.name)); } catch {}
-  const items = [...(me?.topics ?? []), ...notes.sort((a, b) => b.at - a.at).map(n => n.text)];
-  const topics = element('ul', '', 'mine-list');
-  topics.append(...(items.length ? items.map(t => element('li', t)) : [element('li', '아직 입력한 기도제목이 없어요.', 'together-empty')]));
-  const edit = element('button', '＋ 기도 내용 입력', 'status-close');
-  edit.type = 'button';
-  edit.onclick = () => { mineDialog.close(); openNote(); };
-  mineDialog.append(topics, edit, element('h2', '함께 기도해 주세요에 올린 글', 'status-sub'));
-  const posts = element('ul', '', 'mine-list');
-  posts.append(element('li', '불러오는 중…', 'together-empty'));
-  const close = element('button', '닫기', 'status-close mine-close');
-  close.type = 'button';
-  close.onclick = () => mineDialog.close();
-  mineDialog.append(posts, close);
+  let notes = [], posts = [];
+  try {
+    const [n, r] = await Promise.all([sharedDb.collection('notes').get(), sharedDb.collection('requests').get()]);
+    const mine = d => personKey(d.name) === personKey(state.name);
+    notes = n.docs.map(d => d.data()).filter(mine);
+    posts = r.docs.map(d => d.data()).filter(mine);
+  } catch {}
+  if (run !== mineRun) return;
+  const list = (items, empty) => {
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(items.length ? items.map(t => element('li', t)) : [element('li', empty, 'together-empty')]));
+    return ul;
+  };
+  const btn = (text, cls, onclick) => { const b = element('button', text, 'status-close ' + cls); b.type = 'button'; b.onclick = onclick; return b; };
+  mineDialog.replaceChildren(
+    element('h2', '내 기도제목'),
+    list([...(me?.topics ?? []), ...notes.filter(n => !n.shared).sort((a, b) => b.at - a.at).map(n => n.text)], '아직 입력한 기도제목이 없어요.'),
+    btn('＋ 기도 내용 입력', '', () => { mineDialog.close(); openNote(false); }),
+    btn('🙏 중보 기도로 올리기', 'note-share', () => { mineDialog.close(); openNote(true); }),
+    element('h2', '중보 기도로 올린 글', 'status-sub'),
+    list(posts.sort((a, b) => b.at - a.at).map(r => r.text), '아직 올린 글이 없어요.'),
+    btn('닫기', 'mine-close', () => mineDialog.close()));
   if (!mineDialog.open) mineDialog.showModal();
-  let rows = [];
-  try { rows = (await sharedDb.collection('requests').get()).docs.map(d => d.data()).filter(r => personKey(r.name) === personKey(state.name)); } catch {}
-  posts.replaceChildren(...(rows.length ? rows.sort((a, b) => b.at - a.at).map(r => element('li', r.text)) : [element('li', '아직 올린 글이 없어요.', 'together-empty')]));
 }
 
 // 기도 내용 입력 창: 저장하기(내 목록에만) / 함께 중보하기(모두의 「함께 중보하기」 상자에도)
@@ -1196,7 +1201,11 @@ noteDialog.innerHTML = `<h2>기도 내용 입력</h2>
   <button type="button" class="status-close note-share">🙏 함께 중보하기</button></div>
   <button type="button" class="status-close mine-close note-cancel">취소</button>`;
 document.body.append(noteDialog);
-function openNote() {
+function openNote(share) {
+  noteDialog.querySelector('h2').textContent = share ? '중보 기도로 올리기' : '기도 내용 입력';
+  noteDialog.querySelector('.note-save').hidden = share;
+  noteDialog.querySelector('.note-share').textContent = share ? '🙏 올리기 (모두와 함께 기도)' : '🙏 함께 중보하기';
+  noteDialog.querySelector('.note-actions').style.gridTemplateColumns = share ? '1fr' : '';
   noteDialog.querySelector('.note-text').value = '';
   noteDialog.showModal();
   noteDialog.querySelector('.note-text').focus();
