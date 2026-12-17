@@ -890,3 +890,4 @@ h1,h2,.brand-label{font-weight:800}
 /* 화면 번호 통일 */
 .gate-verse{margin:0 0 20px;padding:14px 12px;border-radius:16px;background:#f6f0e4;border-left:4px solid #b8893b;color:#3f3a31;font-size:clamp(.95rem,4.2vw,1.1rem);line-height:1.6;word-break:keep-all;text-align:center}
 .gate-verse cite{display:block;margin-top:6px;font-style:normal;font-weight:700;color:#2f5d50;font-size:.9em}
+.gate-pic{width:clamp(72px,24vw,110px);aspect-ratio:1;border-radius:16px;object-fit:cover;box-shadow:0 3px 10px rgba(80,60,20,.25)}

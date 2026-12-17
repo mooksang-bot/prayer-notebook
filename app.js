@@ -917,7 +917,7 @@ window.addEventListener('focus', refreshMeditation);
     <blockquote class="gate-verse">예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite></blockquote>
     <div class="gate-icons">
       <button type="button" data-role="master"><span>👑</span>마스터 모드</button>
-      <button type="button" data-role="guest"><span>🙏</span>일반 입장</button>
+      <button type="button" data-role="guest"><img class="gate-pic" src="assets/aaron-hur.webp" alt="아론과 훌이 모세의 손을 들어 주는 그림">기도의 동역자</button>
     </div>
     <form class="gate-form" hidden>
       <p class="gate-title"></p>
