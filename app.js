@@ -577,7 +577,7 @@ function renderPeople() {
     return card;
   });
   byId('people-list').replaceChildren(...cards);
-  byId('new-person').hidden = false;
+  byId('new-person').hidden = !masterMode; // 동역자는 아래·위 메뉴 「내 기도제목」으로
   byId('people-empty').hidden = cards.length > 0;
 }
 
@@ -890,11 +890,11 @@ byId('open-meditation-editor').hidden = true;
 void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
-// 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터만 (동역자 「내 기도」 버튼은 요청으로 삭제)
-if (masterMode) {
+// 메뉴(아침 기도·기도제목) 옆 버튼: 마스터는 이름 추가, 동역자는 내 기도제목
+{
   const add = element('a', '', 'nav-add');
   add.href = '#';
-  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
+  add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도제목';
   add.addEventListener('click', event => { event.preventDefault(); masterMode ? openEditor() : openMine(); });
   document.querySelector('.navigation').append(add);
 }
