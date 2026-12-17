@@ -931,7 +931,7 @@ window.addEventListener('focus', refreshMeditation);
   let role;
   const VERSE = {
     master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
-    guest: '너희 중의 두 사람이 땅에서 합심하여<br>무엇이든지 구하면 하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
+    guest: '너희 중의 두 사람이 땅에서<br>합심하여 무엇이든지 구하면<br>하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
   };
   for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
     role = button.dataset.role;
