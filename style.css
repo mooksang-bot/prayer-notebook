@@ -945,3 +945,7 @@ dialog .tap-check{position:fixed}
 .partner-row strong{color:#2f5d50}
 .partner-row span{color:#7a6a4a}
 .gate-icons .gate-partners .gate-view{display:block;padding:10px 14px!important;border:0;border-radius:12px;box-shadow:none;min-width:0;white-space:nowrap;font-size:.95em;color:#fff;background:linear-gradient(180deg,#3a7d68,#2f5d50)}
+/* 동역자 수 상자 위, 보기 버튼 아래 */
+.gate-partners{flex-direction:column;align-items:stretch;gap:8px;padding:0!important;background:none!important}
+.gate-partners>span{display:block;text-align:center;padding:12px;border:2px solid #d2c3a3;border-radius:14px;background:#fffdf8;font-weight:700;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-icons .gate-partners .gate-view{width:100%;padding:13px!important;font-size:1.05em}
