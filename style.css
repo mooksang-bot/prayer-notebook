@@ -944,3 +944,4 @@ dialog .tap-check{position:fixed}
 .partner-row{display:flex;justify-content:space-between;gap:10px}
 .partner-row strong{color:#2f5d50}
 .partner-row span{color:#7a6a4a}
+.gate-icons .gate-partners .gate-view{display:block;padding:10px 14px!important;border:0;border-radius:12px;box-shadow:none;min-width:0;white-space:nowrap;font-size:.95em;color:#fff;background:linear-gradient(180deg,#3a7d68,#2f5d50)}
