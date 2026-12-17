@@ -919,6 +919,11 @@ window.addEventListener('focus', refreshMeditation);
       <button type="button" data-role="master"><img class="gate-pic" src="assets/master.webp" alt="마스터 사진">마스터 모드</button>
       <button type="button" data-role="guest"><img class="gate-pic" src="assets/partner-2.webp" alt="아론과 훌이 모세의 손을 들어 주는 그림">기도의 동역자</button>
     </div>
+    <div class="gate-choice" hidden>
+      <button type="button" data-mode="join">✍️ 기도의 동역자 등록하기</button>
+      <button type="button" data-mode="login">🔑 내 이름과 비번으로 들어가기</button>
+      <button type="button" class="gate-back2">뒤로</button>
+    </div>
     <form class="gate-form" hidden>
       <p class="gate-title"></p>
       <input class="gate-name" type="text" autocomplete="off" maxlength="20" placeholder="이름" hidden>
@@ -933,7 +938,8 @@ window.addEventListener('focus', refreshMeditation);
   const nameInput = gateForm.querySelector('.gate-name');
   const jobInput = gateForm.querySelector('.gate-job');
   const gateError = text => { const e = gateForm.querySelector('.gate-error'); e.textContent = text; e.hidden = false; };
-  let role;
+  let role, mode;
+  const choice = gate.querySelector('.gate-choice');
   const VERSE = {
     master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
     guest: '너희 중의 두 사람이 땅에서<br>합심하여 무엇이든지 구하면<br>하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
@@ -941,21 +947,39 @@ window.addEventListener('focus', refreshMeditation);
   for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
     role = button.dataset.role;
     gate.querySelector('.gate-icons').hidden = true;
+    gate.querySelector('.gate-verse').innerHTML = VERSE[role];
+    if (role === 'guest') { choice.hidden = false; return; }
+    openForm();
+  });
+  for (const button of choice.querySelectorAll('[data-mode]')) button.addEventListener('click', () => {
+    mode = button.dataset.mode;
+    choice.hidden = true;
+    openForm();
+  });
+  choice.querySelector('.gate-back2').addEventListener('click', () => {
+    choice.hidden = true;
+    gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-verse').innerHTML = VERSE.master;
+  });
+  function openForm() {
     gateForm.hidden = false;
     const guest = role === 'guest';
-    gateForm.querySelector('.gate-title').textContent = guest ? '기도의 동역자 등록하기' : '마스터 비밀번호';
-    nameInput.hidden = jobInput.hidden = !guest;
-    input.placeholder = guest ? '비밀번호 (처음이면 새로 정하기)' : '비밀번호';
+    const join = guest && mode === 'join';
+    gateForm.querySelector('.gate-title').textContent = !guest ? '마스터 비밀번호' : join ? '기도의 동역자 등록하기' : '내 이름과 비번으로 들어가기';
+    nameInput.hidden = !guest;
+    jobInput.hidden = !join;
+    jobInput.placeholder = '직분 (예: 집사, 권사, 청년)';
+    input.placeholder = join ? '사용할 비밀번호 정하기' : '비밀번호';
     input.inputMode = guest ? 'text' : 'numeric';
     input.type = guest ? 'text' : 'password'; // 동역자는 비밀번호가 보이게
-    gateForm.querySelector('[type=submit]').textContent = guest ? '등록하고 들어가기' : '들어가기';
+    gateForm.querySelector('[type=submit]').textContent = join ? '등록하고 들어가기' : '들어가기';
     gateForm.querySelector('.gate-error').hidden = true;
-    gate.querySelector('.gate-verse').innerHTML = VERSE[role];
     input.value = nameInput.value = jobInput.value = '';
     (guest ? nameInput : input).focus();
-  });
+  }
   gateForm.querySelector('.gate-back').addEventListener('click', () => {
     gateForm.hidden = true;
+    if (role === 'guest') { choice.hidden = false; return; }
     gate.querySelector('.gate-icons').hidden = false;
     gate.querySelector('.gate-verse').innerHTML = VERSE.master;
   });
@@ -971,9 +995,11 @@ window.addEventListener('focus', refreshMeditation);
       const ref = sharedDb.doc('partners/' + docKey(personKey(name)));
       try {
         const saved = (await ref.get()).data();
+        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요. 뒤로 가서 「내 이름과 비번으로 들어가기」를 눌러 주세요.');
+        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요. 뒤로 가서 「기도의 동역자 등록하기」를 먼저 해 주세요.');
         if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요. 잊으셨으면 마스터께 물어 주세요.'); }
         if (!saved) {
-          if (!jobInput.value.trim()) return gateError('처음 등록이면 직분을 넣어 주세요.');
+          if (!jobInput.value.trim()) return gateError('직분을 넣어 주세요.');
           await ref.set({ name, job: jobInput.value.trim(), pw, at: Date.now() });
         }
       } catch { return gateError('인터넷 연결을 확인하고 다시 눌러 주세요.'); }
@@ -999,7 +1025,7 @@ window.addEventListener('focus', refreshMeditation);
     if (hiddenAt && Date.now() - hiddenAt > 5 * 60 * 1000) {
       try { sessionStorage.removeItem(ENTER_KEY); } catch {}
       gateForm.hidden = true;
-      gate.querySelector('.gate-icons').hidden = false;
+      gate.querySelector('.gate-icons').hidden = false; choice.hidden = true;
       gate.hidden = false;
     }
   });
@@ -1007,7 +1033,7 @@ window.addEventListener('focus', refreshMeditation);
   document.querySelector('.brand-mark')?.addEventListener('click', event => {
     event.stopPropagation();
     gateForm.hidden = true;
-    gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-icons').hidden = false; choice.hidden = true;
     gate.hidden = false;
   });
 }

@@ -908,3 +908,8 @@ h1,h2,.brand-label{font-weight:800}
 .together-list p{margin:4px 0 0;white-space:pre-wrap}
 .together-del{position:absolute;right:8px;top:8px;border:0;background:none;color:#a33;font-size:.85rem}
 .together-empty{background:none!important;border:0!important;color:#888;text-align:center}
+.gate-choice{display:grid;gap:12px}
+.gate-choice[hidden]{display:none}
+.gate-choice [data-mode]{padding:18px 12px;border:2px solid #d2c3a3;border-radius:18px;background:#fffdf8;color:#2b2823;font-size:clamp(1rem,4.6vw,1.2rem);font-weight:700;box-shadow:0 4px 12px rgba(80,60,20,.12)}
+.gate-choice [data-mode="join"]{background:linear-gradient(180deg,#3a7d68,#2f5d50);color:#fff;border-color:#2f5d50}
+.gate-back2{border:0;background:none;color:#777;font-size:1rem;padding:8px}
