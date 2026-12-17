@@ -929,18 +929,24 @@ window.addEventListener('focus', refreshMeditation);
   const gateForm = gate.querySelector('.gate-form');
   const input = gateForm.querySelector('input');
   let role;
+  const VERSE = {
+    master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
+    guest: '너희 중의 두 사람이 땅에서 합심하여<br>무엇이든지 구하면 하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
+  };
   for (const button of gate.querySelectorAll('[data-role]')) button.addEventListener('click', () => {
     role = button.dataset.role;
     gate.querySelector('.gate-icons').hidden = true;
     gateForm.hidden = false;
     gateForm.querySelector('.gate-title').textContent = button.textContent.trim() + ' 비밀번호';
     gateForm.querySelector('.gate-error').hidden = true;
+    gate.querySelector('.gate-verse').innerHTML = VERSE[role];
     input.value = '';
     input.focus();
   });
   gateForm.querySelector('.gate-back').addEventListener('click', () => {
     gateForm.hidden = true;
     gate.querySelector('.gate-icons').hidden = false;
+    gate.querySelector('.gate-verse').innerHTML = VERSE.master;
   });
   gateForm.addEventListener('submit', async event => {
     event.preventDefault();
