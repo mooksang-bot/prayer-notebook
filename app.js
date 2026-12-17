@@ -914,6 +914,7 @@ window.addEventListener('focus', refreshMeditation);
   gate.className = 'gate';
   gate.innerHTML = `<div class="gate-box">
     <h1>✦ 나의 기도 수첩</h1>
+    <blockquote class="gate-verse">예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite></blockquote>
     <div class="gate-icons">
       <button type="button" data-role="master"><span>👑</span>마스터 모드</button>
       <button type="button" data-role="guest"><span>🙏</span>일반 입장</button>
