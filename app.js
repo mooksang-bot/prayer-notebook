@@ -1147,6 +1147,12 @@ if (sharedDb) {
     form.querySelector('textarea').value = '';
     load();
   });
+  // 메뉴 「내 기도제목」 옆 중보 기도 버튼: 누르면 함께 중보하기 상자로 이동
+  const go = element('a', '', 'nav-add nav-pray');
+  go.href = '#today';
+  go.innerHTML = '<span aria-hidden="true">🙏</span> 중보 기도';
+  go.addEventListener('click', () => setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120));
+  (document.querySelector('.navigation .nav-add') ?? document.querySelector('.navigation').lastElementChild).after(go);
   load();
   window.loadTogether = load;
   setInterval(load, 60_000);

@@ -922,3 +922,11 @@ h1,h2,.brand-label{font-weight:800}
 .note-cancel{margin-top:8px}
 .together-pray{margin-top:8px;padding:7px 12px;border:2px solid #2f5d50;border-radius:999px;background:#fff;color:#2f5d50;font-size:.9rem;font-weight:700}
 .together-pray.done{background:#2f5d50;color:#fff}
+/* 메뉴 버튼이 4개 이상: 휴대폰에서 겹치지 않게 칸 나눔 (동역자 4개=2×2, 마스터 5개=3칸×2줄) */
+@media (max-width:650px){
+  .navigation:has(.nav-pray){display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px}
+  .navigation:has(.nav-pray):has(.nav-status){grid-template-columns:repeat(3,1fr)}
+  .navigation:has(.nav-pray) a{width:auto!important;min-width:0;padding:10px 4px!important;justify-content:center;font-size:clamp(.82rem,3.8vw,1rem)!important}
+  body:has(.nav-pray) .app-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
+}
+.together{scroll-margin-top:90px}
