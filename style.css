@@ -977,3 +977,11 @@ dialog .tap-check{position:fixed}
 .gate-verse::before{content:"✨";position:absolute;right:10px;top:8px;animation:bling-star 1.8s ease-in-out infinite}
 .gate-verse cite{display:inline-block!important;margin-top:10px!important;padding:4px 14px;border-radius:999px;background:linear-gradient(120deg,#2f8f6f,#4cc38a,#f5c542,#4cc38a,#2f8f6f);background-size:300% 100%;animation:bling-bg 5s linear infinite;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.gate-verse,.gate-verse::after,.gate-verse::before,.gate-verse cite{animation:none!important}}
+/* 입장 화면 글자 가독성 */
+.gate-partners>span{color:#2a1238!important;text-shadow:0 0 6px #fff,0 0 2px #fff!important;font-size:clamp(1.05rem,4.6vw,1.2rem);font-weight:800}
+.gate-partners>span b{color:#b0125b!important;text-shadow:0 0 6px #fff,0 0 2px #fff}
+.gate-icons .gate-partners .gate-view{background:linear-gradient(120deg,#17604a,#2a8a68,#17604a,#2a8a68)!important;background-size:300% 100%!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important;text-shadow:0 1px 3px rgba(0,0,0,.45)!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after,.gate-verse::after{opacity:.45}
+.gate-verse{color:#1d1a14!important;font-weight:700!important;font-size:clamp(1.02rem,4.5vw,1.18rem)!important;line-height:1.7!important}
+.gate-verse cite{background:linear-gradient(120deg,#17604a,#2a8a68,#17604a)!important;background-size:300% 100%!important;font-size:1em!important}
+.gate-icons button[data-role]{color:#1d1a14!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important}
