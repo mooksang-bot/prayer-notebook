@@ -921,13 +921,18 @@ window.addEventListener('focus', refreshMeditation);
     </div>
     <form class="gate-form" hidden>
       <p class="gate-title"></p>
-      <input type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="비밀번호">
+      <input class="gate-name" type="text" autocomplete="off" maxlength="20" placeholder="이름" hidden>
+      <input class="gate-job" type="text" autocomplete="off" maxlength="20" placeholder="직분 (처음 등록할 때, 예: 집사)" hidden>
+      <input class="gate-pw" type="password" autocomplete="off" maxlength="20" placeholder="비밀번호">
       <p class="gate-error" hidden>비밀번호가 맞지 않아요.</p>
       <div class="gate-actions"><button type="button" class="gate-back">뒤로</button><button type="submit" class="primary-button">들어가기</button></div>
     </form></div>`;
   document.body.append(gate);
   const gateForm = gate.querySelector('.gate-form');
-  const input = gateForm.querySelector('input');
+  const input = gateForm.querySelector('.gate-pw');
+  const nameInput = gateForm.querySelector('.gate-name');
+  const jobInput = gateForm.querySelector('.gate-job');
+  const gateError = text => { const e = gateForm.querySelector('.gate-error'); e.textContent = text; e.hidden = false; };
   let role;
   const VERSE = {
     master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
@@ -937,11 +942,16 @@ window.addEventListener('focus', refreshMeditation);
     role = button.dataset.role;
     gate.querySelector('.gate-icons').hidden = true;
     gateForm.hidden = false;
-    gateForm.querySelector('.gate-title').textContent = button.textContent.trim() + ' 비밀번호';
+    const guest = role === 'guest';
+    gateForm.querySelector('.gate-title').textContent = guest ? '기도의 동역자 등록하기' : '마스터 비밀번호';
+    nameInput.hidden = jobInput.hidden = !guest;
+    input.placeholder = guest ? '비밀번호 (처음이면 새로 정하기)' : '비밀번호';
+    input.inputMode = guest ? 'text' : 'numeric';
+    gateForm.querySelector('[type=submit]').textContent = guest ? '등록하고 들어가기' : '들어가기';
     gateForm.querySelector('.gate-error').hidden = true;
     gate.querySelector('.gate-verse').innerHTML = VERSE[role];
-    input.value = '';
-    input.focus();
+    input.value = nameInput.value = jobInput.value = '';
+    (guest ? nameInput : input).focus();
   });
   gateForm.querySelector('.gate-back').addEventListener('click', () => {
     gateForm.hidden = true;
@@ -950,8 +960,25 @@ window.addEventListener('focus', refreshMeditation);
   });
   gateForm.addEventListener('submit', async event => {
     event.preventDefault();
-    if (await sha(input.value.trim()) !== HASH[role]) {
-      gateForm.querySelector('.gate-error').hidden = false;
+    const pw = input.value.trim();
+    if (role === 'guest') {
+      // 기도의 동역자: 처음이면 이름·직분·비밀번호로 등록, 다음부터는 이름+비밀번호로 입장.
+      // shortcut: 마스터가 볼 수 있게 비밀번호를 그대로 공유 저장소에 둠(화면에서만 마스터 전용), 진짜 비밀이 필요하면 서버 확인으로 바꾼다.
+      const name = nameInput.value.trim();
+      if (!name || !pw) return gateError('이름과 비밀번호를 넣어 주세요.');
+      if (!sharedDb) return gateError('인터넷 연결을 확인해 주세요.');
+      const ref = sharedDb.doc('partners/' + docKey(personKey(name)));
+      try {
+        const saved = (await ref.get()).data();
+        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요. 잊으셨으면 마스터께 물어 주세요.'); }
+        if (!saved) {
+          if (!jobInput.value.trim()) return gateError('처음 등록이면 직분을 넣어 주세요.');
+          await ref.set({ name, job: jobInput.value.trim(), pw, at: Date.now() });
+        }
+      } catch { return gateError('인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+      update(data => { data.name = name; });
+    } else if (await sha(pw) !== HASH[role]) {
+      gateError('비밀번호가 맞지 않아요.');
       input.select();
       return;
     }
@@ -1008,7 +1035,8 @@ if (masterMode && sharedDb) {
     const { date } = notebookClock();
     box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + '</p><p>불러오는 중…</p>';
     if (!box.open) box.showModal();
-    let rows = [];
+    let rows = [], partners = [];
+    try { partners = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch {}
     try { rows = (await sharedDb.collection('checkins').get()).docs.map(d => d.data()).filter(r => r.date === date); } catch {}
     const mark = (n, t) => n >= t && t ? '<b class="ok">✔</b>' : n ? '<span class="part">' + n + '/' + t + '</span>' : '<span class="no">–</span>';
     box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + ' · ' + rows.length + '명</p>' +
@@ -1016,7 +1044,13 @@ if (masterMode && sharedDb) {
         rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr><td>' + element('span', r.name).outerHTML + '</td>' +
           periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
-      '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p><button type="button" class="status-close">닫기</button>';
+      '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
+      '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
+      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th></tr>' +
+        partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
+          [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') + '</tr>').join('') + '</table>'
+        : '<p>아직 등록한 분이 없어요.</p>') +
+      '<p class="status-help">비밀번호는 마스터 화면에만 보여요.</p><button type="button" class="status-close">닫기</button>';
     box.querySelector('.status-close').onclick = () => box.close();
   };
   const link = element('a', '', 'nav-add nav-status');
@@ -1033,4 +1067,46 @@ if (masterMode && sharedDb) {
     const tag = element('div', '[수정중 ' + n + ' ^^]', 'edit-badge');
     document.body.append(tag);
   }
+}
+
+// 함께 기도해 주세요: 동역자가 올린 기도제목을 마스터·동역자 모두 본다.
+if (sharedDb) {
+  const card = document.createElement('section');
+  card.className = 'card together';
+  card.innerHTML = `<div class="card-heading"><span class="card-icon heart-icon" aria-hidden="true">🙏</span><h2>함께 기도해 주세요</h2></div>
+    <form class="together-form"><textarea maxlength="300" rows="3" placeholder="함께 기도할 제목을 적어 주세요"></textarea>
+    <button type="submit" class="primary-button">올리기</button></form><ul class="together-list"></ul>`;
+  document.querySelector('.intercession')?.after(card);
+  const list = card.querySelector('.together-list');
+  const form = card.querySelector('.together-form');
+  const load = async () => {
+    let rows;
+    try { rows = (await sharedDb.collection('requests').get()).docs.map(d => ({ ...d.data(), id: d.id })); } catch { return; }
+    list.replaceChildren(...rows.sort((a, b) => b.at - a.at).map(r => {
+      const li = element('li');
+      li.append(element('strong', r.name + (r.job ? ' ' + r.job : '')), element('p', r.text));
+      if (masterMode || (state.name && personKey(state.name) === personKey(r.name))) {
+        const del = element('button', '삭제', 'together-del');
+        del.type = 'button';
+        del.onclick = async () => { if (!confirm('이 기도제목을 지울까요?')) return; try { await sharedDb.doc('requests/' + r.id).delete(); } catch {} load(); };
+        li.append(del);
+      }
+      return li;
+    }));
+    if (!rows.length) list.append(element('li', '아직 올라온 기도제목이 없어요.', 'together-empty'));
+  };
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const text = form.querySelector('textarea').value.trim();
+    if (!text) return;
+    if (!state.name) { alert('먼저 왼쪽 위 제목을 눌러 내 이름을 넣어 주세요.'); return; }
+    let job = '';
+    try { job = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data()?.job ?? ''; } catch {}
+    try { await sharedDb.collection('requests').add({ name: state.name, job, text, at: Date.now() }); }
+    catch { alert('올리지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    form.querySelector('textarea').value = '';
+    load();
+  });
+  load();
+  setInterval(load, 60_000);
 }

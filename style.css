@@ -894,3 +894,17 @@ h1,h2,.brand-label{font-weight:800}
 /* 입장 버튼 사진: 버튼 칸을 꽉 채움 */
 .gate-icons button{padding:0 0 12px!important;overflow:hidden;gap:10px!important}
 .gate-icons .gate-pic{width:100%!important;height:auto;aspect-ratio:1;border-radius:0!important;box-shadow:none!important;display:block}
+/* 기도의 동역자 등록 입력칸 */
+.gate-form input{display:block;width:100%;box-sizing:border-box;margin:0 0 10px;padding:13px 14px;border:2px solid #d2c3a3;border-radius:14px;font-size:1.05rem;background:#fff}
+.gate-form input[hidden]{display:none}
+.status-sub{margin-top:18px!important;font-size:1.1rem!important}
+/* 함께 기도해 주세요 */
+.together{margin-top:16px}
+.together-form textarea{width:100%;box-sizing:border-box;padding:12px;border:2px solid #d2c3a3;border-radius:14px;font:inherit;font-size:1rem;resize:vertical;background:#fff}
+.together-form .primary-button{width:100%;margin-top:8px}
+.together-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.together-list li{position:relative;padding:12px 14px;border-radius:14px;background:#f6f0e4;border-left:4px solid #b8893b;word-break:keep-all;overflow-wrap:anywhere}
+.together-list strong{color:#2f5d50}
+.together-list p{margin:4px 0 0;white-space:pre-wrap}
+.together-del{position:absolute;right:8px;top:8px;border:0;background:none;color:#a33;font-size:.85rem}
+.together-empty{background:none!important;border:0!important;color:#888;text-align:center}
