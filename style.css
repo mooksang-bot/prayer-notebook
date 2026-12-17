@@ -949,3 +949,15 @@ dialog .tap-check{position:fixed}
 .gate-partners{flex-direction:column;align-items:stretch;gap:8px;padding:0!important;background:none!important}
 .gate-partners>span{display:block;text-align:center;padding:12px;border:2px solid #d2c3a3;border-radius:14px;background:#fffdf8;font-weight:700;box-shadow:0 4px 12px rgba(80,60,20,.12)}
 .gate-icons .gate-partners .gate-view{width:100%;padding:13px!important;font-size:1.05em}
+/* 동역자 상자·보기 버튼 블링블링 */
+.gate-partners>span,.gate-icons .gate-partners .gate-view{position:relative;overflow:hidden;border:0!important;color:#fff!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.gate-partners>span{background:linear-gradient(120deg,#ff8fb1,#ffb86b,#ffe066,#7ee8a5,#7cc8ff,#c39bff,#ff8fb1)!important;background-size:300% 100%!important;animation:bling-bg 6s linear infinite;box-shadow:0 0 0 2px #fff inset,0 6px 18px rgba(255,140,180,.45)!important}
+.gate-partners>span b{color:#fff!important;font-size:1.35em}
+.gate-icons .gate-partners .gate-view{background:linear-gradient(120deg,#2f8f6f,#4cc38a,#f5c542,#4cc38a,#2f8f6f)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite;box-shadow:0 0 0 2px #fff inset,0 6px 18px rgba(60,180,120,.45)!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent);transform:skewX(-20deg);animation:bling-shine 2.6s ease-in-out infinite;pointer-events:none}
+.gate-icons .gate-partners .gate-view::after{animation-delay:1.3s}
+.gate-partners>span::before{content:"✨";position:absolute;right:10px;top:50%;transform:translateY(-50%);animation:bling-star 1.6s ease-in-out infinite}
+@keyframes bling-bg{to{background-position:300% 0}}
+@keyframes bling-shine{0%{left:-60%}60%,100%{left:130%}}
+@keyframes bling-star{50%{transform:translateY(-50%) scale(1.4) rotate(20deg);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.gate-partners>span,.gate-partners .gate-view,.gate-partners>span::after,.gate-partners .gate-view::after,.gate-partners>span::before{animation:none!important}}
