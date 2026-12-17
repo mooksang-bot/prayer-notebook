@@ -882,3 +882,7 @@ h1,h2,.brand-label{font-weight:800}
 .status-help{font-size:.82rem;color:#888;margin:12px 0}
 .status-close{width:100%;padding:12px;border:0;border-radius:14px;background:#2f5d50;color:#fff;font-size:1rem;font-weight:700}
 .navigation:has(.nav-status) a{flex:1 1 0;width:auto!important;min-width:0;font-size:clamp(.74rem,3.3vw,1rem)!important;padding-inline:3px!important;gap:2px}
+/* 마스터 메뉴 4개: 아이폰에서 겹치지 않게 2줄×2칸 */
+.navigation:has(.nav-status){display:grid!important;grid-template-columns:1fr 1fr;gap:8px 10px}
+.navigation:has(.nav-status) a{width:auto!important;min-width:0;font-size:clamp(.9rem,4.2vw,1.05rem)!important;padding:10px 6px!important;justify-content:center}
+@media (max-width:650px){body:has(.nav-status) .app-main{padding-bottom:calc(140px + env(safe-area-inset-bottom))}}
