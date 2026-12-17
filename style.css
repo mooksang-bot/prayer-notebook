@@ -987,3 +987,6 @@ dialog .tap-check{position:fixed}
 .gate-icons button[data-role]{color:#1d1a14!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important}
 .pray-dialog{max-height:88vh;overflow:auto;padding:12px!important}
 .pray-dialog .together{margin:0;box-shadow:none}
+/* 청년들을 위한 기도 상자 삭제(요청) */
+.intercession{display:none!important}
+.devotion{grid-template-columns:1fr!important}

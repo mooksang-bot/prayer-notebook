@@ -1198,6 +1198,7 @@ let mineRun = 0;
 async function openMine() {
   if (!state.name) { openEditor(); return; }
   const run = ++mineRun; // 두 번 눌려도 마지막 한 번만 그린다(중복 방지)
+  if (!mineDialog.open) { mineDialog.replaceChildren(element('h2', '내 기도제목'), element('p', '불러오는 중…', 'together-empty')); mineDialog.showModal(); }
   const me = state.people.find(isMine);
   let notes = [], posts = [];
   try {
