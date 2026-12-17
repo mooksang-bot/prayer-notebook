@@ -917,6 +917,7 @@ window.addEventListener('focus', refreshMeditation);
     <div class="gate-icons">
       <button type="button" data-role="master"><img class="gate-pic" src="assets/master.webp" alt="마스터 사진">마스터 모드</button>
       <button type="button" data-role="guest"><img class="gate-pic" src="assets/partner-2.webp" alt="아론과 훌이 모세의 손을 들어 주는 그림">기도의 동역자</button>
+      <div class="gate-partners"><span>등록한 기도의 동역자 <b class="gate-count">…</b>명</span><button type="button" class="gate-view">기도의 동역자들 보기</button></div>
     </div>
     <div class="gate-choice" hidden>
       <button type="button" data-mode="join">✍️ 기도의 동역자 등록하기</button>
@@ -939,6 +940,30 @@ window.addEventListener('focus', refreshMeditation);
   const gateError = text => { const e = gateForm.querySelector('.gate-error'); e.textContent = text; e.hidden = false; };
   let role, mode;
   const choice = gate.querySelector('.gate-choice');
+  // 등록한 동역자 수 + 이름·직분 보기(비밀번호는 보이지 않음)
+  let partnerList = [];
+  const loadPartners = async () => {
+    try { partnerList = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch { return; }
+    gate.querySelector('.gate-count').textContent = partnerList.length;
+  };
+  if (sharedDb) loadPartners(); else gate.querySelector('.gate-partners').hidden = true;
+  const partnerDialog = document.createElement('dialog');
+  partnerDialog.className = 'status-dialog';
+  document.body.append(partnerDialog);
+  gate.querySelector('.gate-view').addEventListener('click', async () => {
+    await loadPartners();
+    const ul = element('ul', '', 'mine-list');
+    ul.append(...(partnerList.length ? partnerList.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => {
+      const li = element('li', '', 'partner-row');
+      li.append(element('strong', r.name), element('span', r.job || ''));
+      return li;
+    }) : [element('li', '아직 등록한 분이 없어요.', 'together-empty')]));
+    const close = element('button', '닫기', 'status-close');
+    close.type = 'button';
+    close.onclick = () => partnerDialog.close();
+    partnerDialog.replaceChildren(element('h2', '기도의 동역자 ' + partnerList.length + '명'), ul, close);
+    partnerDialog.showModal();
+  });
   const VERSE = {
     master: '예루살렘으로 향한 창문을 열고<br>하루 세 번씩 무릎을 꿇고 기도하며<br>하나님께 감사하였더라<cite>다니엘 6:10</cite>',
     guest: '너희 중의 두 사람이 땅에서<br>합심하여 무엇이든지 구하면<br>하늘에 계신 내 아버지께서<br>그들을 위하여 이루게 하시리라<cite>마태복음 18:19</cite>',
