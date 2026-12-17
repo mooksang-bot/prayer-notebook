@@ -891,8 +891,7 @@ void refreshMeditation();
 setInterval(refreshMeditation, 60_000);
 window.addEventListener('focus', refreshMeditation);
 // 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터만 (동역자 「내 기도」 버튼은 요청으로 삭제)
-// 아래 메뉴(저녁 기도·기도제목) 옆 이름 추가 버튼: 마스터·일반 모두
-{
+if (masterMode) {
   const add = element('a', '', 'nav-add');
   add.href = '#';
   add.innerHTML = masterMode ? '<span aria-hidden="true">＋</span> 이름 추가' : '<span aria-hidden="true">✎</span> 내 기도';
