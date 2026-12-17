@@ -916,3 +916,9 @@ h1,h2,.brand-label{font-weight:800}
 .mine-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
 .mine-list li{padding:11px 13px;border-radius:12px;background:#f6f0e4;border-left:4px solid #b8893b;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere}
 .mine-close{margin-top:10px;background:#8a8172!important}
+.note-text{width:100%;box-sizing:border-box;margin:12px 0;padding:12px;border:2px solid #d2c3a3;border-radius:14px;font:inherit;font-size:1.05rem;resize:vertical;background:#fff}
+.note-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note-share{background:linear-gradient(180deg,#c99a45,#b8893b)!important}
+.note-cancel{margin-top:8px}
+.together-pray{margin-top:8px;padding:7px 12px;border:2px solid #2f5d50;border-radius:999px;background:#fff;color:#2f5d50;font-size:.9rem;font-weight:700}
+.together-pray.done{background:#2f5d50;color:#fff}
