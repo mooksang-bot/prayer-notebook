@@ -1172,7 +1172,7 @@ async function openMine() {
     const [n, r] = await Promise.all([sharedDb.collection('notes').get(), sharedDb.collection('requests').get()]);
     const mine = d => personKey(d.name) === personKey(state.name);
     notes = n.docs.map(d => d.data()).filter(mine);
-    posts = r.docs.map(d => d.data()).filter(mine);
+    posts = r.docs.map(d => ({ ...d.data(), id: d.id })).filter(mine);
   } catch {}
   if (run !== mineRun) return;
   const list = (items, empty) => {
@@ -1186,6 +1186,14 @@ async function openMine() {
     list([...(me?.topics ?? []), ...notes.filter(n => !n.shared).sort((a, b) => b.at - a.at).map(n => n.text)], '아직 입력한 기도제목이 없어요.'),
     btn('＋ 기도 내용 입력', '', () => { mineDialog.close(); openNote(false); }),
     btn('🙏 중보 기도로 올리기', 'note-share', () => { mineDialog.close(); openNote(true); }),
+    btn('✎ 중보 기도 수정하기', 'note-edit', () => {
+      if (!posts.length) { alert('아직 올린 중보 기도가 없어요.'); return; }
+      if (posts.length === 1) { mineDialog.close(); openNote('edit', posts[0]); return; }
+      // 여러 개면 고칠 글을 고른다
+      mineDialog.replaceChildren(element('h2', '수정할 중보 기도를 골라 주세요'),
+        ...posts.sort((a, b) => b.at - a.at).map(r => btn(r.text, 'note-pick', () => { mineDialog.close(); openNote('edit', r); })),
+        btn('뒤로', 'mine-close', openMine));
+    }),
     element('h2', '중보 기도로 올린 글', 'status-sub'),
     list(posts.sort((a, b) => b.at - a.at).map(r => r.text), '아직 올린 글이 없어요.'),
     btn('닫기', 'mine-close', () => mineDialog.close()));
@@ -1201,7 +1209,19 @@ noteDialog.innerHTML = `<h2>기도 내용 입력</h2>
   <button type="button" class="status-close note-share">🙏 함께 중보하기</button></div>
   <button type="button" class="status-close mine-close note-cancel">취소</button>`;
 document.body.append(noteDialog);
-function openNote(share) {
+let editingPost = null;
+function openNote(share, post) {
+  editingPost = share === 'edit' ? post : null;
+  if (editingPost) {
+    noteDialog.querySelector('h2').textContent = '중보 기도 수정하기';
+    noteDialog.querySelector('.note-save').hidden = false;
+    noteDialog.querySelector('.note-share').hidden = true;
+    noteDialog.querySelector('.note-actions').style.gridTemplateColumns = '1fr';
+    noteDialog.querySelector('.note-text').value = post.text;
+    noteDialog.showModal();
+    return;
+  }
+  noteDialog.querySelector('.note-share').hidden = false;
   noteDialog.querySelector('h2').textContent = share ? '중보 기도로 올리기' : '기도 내용 입력';
   noteDialog.querySelector('.note-save').hidden = share;
   noteDialog.querySelector('.note-share').textContent = share ? '🙏 올리기 (모두와 함께 기도)' : '🙏 함께 중보하기';
@@ -1215,6 +1235,15 @@ for (const [cls, share] of [['.note-save', false], ['.note-share', true]]) noteD
   const text = noteDialog.querySelector('.note-text').value.trim();
   if (!text) return;
   if (!sharedDb || !state.name) { alert('먼저 이름을 넣고 들어와 주세요.'); return; }
+  if (editingPost) {
+    const { id, ...doc } = editingPost;
+    try { await sharedDb.doc('requests/' + id).set({ ...doc, text, edited: Date.now() }); }
+    catch { alert('저장하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+    noteDialog.close();
+    window.loadTogether?.();
+    openMine();
+    return;
+  }
   try {
     await sharedDb.collection('notes').add({ name: state.name, text, shared: share, at: Date.now() });
     if (share) {

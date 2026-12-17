@@ -935,3 +935,5 @@ h1,h2,.brand-label{font-weight:800}
 .tap-check{position:fixed;z-index:2147483646;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:18px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none;animation:tapcheck .9s ease-out forwards}
 @keyframes tapcheck{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1)}100%{transform:translateY(-14px);opacity:0}}
 dialog .tap-check{position:fixed}
+.status-dialog .note-edit{background:#fff!important;color:#2f5d50!important;border:2px solid #2f5d50!important;margin-top:8px}
+.status-dialog .note-pick{display:block;margin:8px 0;background:#f6f0e4!important;color:#2b2823!important;text-align:left;font-weight:500;white-space:pre-wrap;word-break:keep-all}
