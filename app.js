@@ -947,6 +947,7 @@ window.addEventListener('focus', refreshMeditation);
     nameInput.hidden = jobInput.hidden = !guest;
     input.placeholder = guest ? '비밀번호 (처음이면 새로 정하기)' : '비밀번호';
     input.inputMode = guest ? 'text' : 'numeric';
+    input.type = guest ? 'text' : 'password'; // 동역자는 비밀번호가 보이게
     gateForm.querySelector('[type=submit]').textContent = guest ? '등록하고 들어가기' : '들어가기';
     gateForm.querySelector('.gate-error').hidden = true;
     gate.querySelector('.gate-verse').innerHTML = VERSE[role];
