@@ -1228,3 +1228,15 @@ for (const [cls, share] of [['.note-save', false], ['.note-share', true]]) noteD
   if (share) alert('함께 중보하기에 올렸어요. 모두가 함께 기도해요.');
   openMine();
 };
+
+// 모든 버튼: 누르면 녹색 ✔ 가 잠깐 떠오른다(눌렸다는 표시)
+document.addEventListener('click', event => {
+  const target = event.target.closest('button, a, [role=button]');
+  if (!target) return;
+  const box = target.getBoundingClientRect();
+  const tick = element('span', '✔', 'tap-check');
+  tick.style.left = Math.min(innerWidth - 34, box.right - 16) + 'px';
+  tick.style.top = Math.max(4, box.top - 14) + 'px';
+  document.body.append(tick);
+  setTimeout(() => tick.remove(), 900);
+}, true);
