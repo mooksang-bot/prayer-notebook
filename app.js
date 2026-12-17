@@ -1127,7 +1127,14 @@ if (sharedDb) {
   card.innerHTML = `<div class="card-heading"><span class="card-icon heart-icon" aria-hidden="true">🙏</span><h2>함께 중보하기</h2></div>
     <form class="together-form"><textarea maxlength="300" rows="3" placeholder="함께 기도할 제목을 적어 주세요"></textarea>
     <button type="submit" class="primary-button">올리기</button></form><ul class="together-list"></ul>`;
-  document.querySelector('.intercession')?.after(card);
+  // 아침 기도 화면에는 두지 않고, 메뉴 「중보 기도」를 누르면 창으로 연다
+  const prayBox = document.createElement('dialog');
+  prayBox.className = 'status-dialog pray-dialog';
+  const closePray = element('button', '닫기', 'status-close mine-close');
+  closePray.type = 'button';
+  closePray.onclick = () => prayBox.close();
+  prayBox.append(card, closePray);
+  document.body.append(prayBox);
   const list = card.querySelector('.together-list');
   const form = card.querySelector('.together-form');
   const load = async () => {
@@ -1174,9 +1181,9 @@ if (sharedDb) {
   });
   // 메뉴 「내 기도제목」 옆 중보 기도 버튼: 누르면 함께 중보하기 상자로 이동
   const go = element('a', '', 'nav-add nav-pray');
-  go.href = '#today';
+  go.href = '#';
   go.innerHTML = '<span aria-hidden="true">🙏</span> 중보 기도';
-  go.addEventListener('click', () => setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120));
+  go.addEventListener('click', event => { event.preventDefault(); load(); prayBox.showModal(); });
   (document.querySelector('.navigation .nav-add') ?? document.querySelector('.navigation').lastElementChild).after(go);
   load();
   window.loadTogether = load;

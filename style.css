@@ -985,3 +985,5 @@ dialog .tap-check{position:fixed}
 .gate-verse{color:#1d1a14!important;font-weight:700!important;font-size:clamp(1.02rem,4.5vw,1.18rem)!important;line-height:1.7!important}
 .gate-verse cite{background:linear-gradient(120deg,#17604a,#2a8a68,#17604a)!important;background-size:300% 100%!important;font-size:1em!important}
 .gate-icons button[data-role]{color:#1d1a14!important;font-weight:800!important;font-size:clamp(1.05rem,4.6vw,1.2rem)!important}
+.pray-dialog{max-height:88vh;overflow:auto;padding:12px!important}
+.pray-dialog .together{margin:0;box-shadow:none}
