@@ -1018,3 +1018,12 @@ if (masterMode && sharedDb) {
   link.addEventListener('click', event => { event.preventDefault(); show(); });
   document.querySelector('.navigation').append(link);
 }
+
+// 오른쪽 확인 창(?edit=N)에서만 몇 번째 수정인지 표시
+{
+  const n = new URLSearchParams(location.search).get('edit');
+  if (/^\d+$/.test(n ?? '')) {
+    const tag = element('div', '[수정중 ' + n + ' ^^]', 'edit-badge');
+    document.body.append(tag);
+  }
+}
