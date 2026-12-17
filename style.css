@@ -867,3 +867,5 @@ h1,h2,.brand-label{font-weight:800}
 /* 가운데 멈춰 두근거리던 하트(::after) 삭제, 테두리 도는 하트(::before)만 남김 */
 .navigation a::after{display:none!important}
 .navigation a::before{font-size:20px}
+/* 기도 내용은 줄바꿈해서 화면 안에 */
+.current-person li,.current-person ul,.current-person ol,.person-card li{white-space:normal!important;overflow-wrap:anywhere;word-break:keep-all;max-width:100%}
