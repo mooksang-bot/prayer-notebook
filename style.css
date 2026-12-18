@@ -1129,3 +1129,4 @@ input,textarea,select{background:#fffdf5!important;color:#1d1a14!important;borde
 /* 아래 메뉴 바탕 */
 .navigation{background:linear-gradient(180deg,#1d3270,#0d1838)!important;border-top:2px solid var(--gold)!important}
 .notice,.period-notice{color:var(--gold2)!important}
+.gate-verse cite{display:table!important;margin:10px auto 0!important}
