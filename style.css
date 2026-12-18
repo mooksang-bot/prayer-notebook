@@ -1205,3 +1205,11 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .gate-error{white-space:pre-line!important;word-break:keep-all!important;font-size:clamp(.88rem,4vw,1rem)!important;line-height:1.5!important;margin:4px 0 12px!important;color:var(--ju)!important;text-align:center}
 .gate-title{font-size:clamp(1.1rem,5.4vw,1.4rem)!important;white-space:nowrap}
 .gate-choice [data-mode="login"]{background:var(--nok)!important;color:#fff!important;box-shadow:0 2px 0 #2a5c39!important}
+/* 응답된 기도 */
+.gate-icons .gate-partners .gate-answers{display:block;width:100%;padding:12px!important;border:0!important;border-radius:12px!important;background:var(--hwang)!important;color:#2b2520!important;font-weight:800;font-size:clamp(.92rem,4.2vw,1.05rem)!important;box-shadow:0 2px 0 #a67c12!important}
+.gate-answers b{color:var(--ju)}
+.answer-item strong{color:var(--jjok2)!important}
+.answer-item small{display:block;margin-top:4px;color:#7a6a52;font-size:.8rem}
+.mine-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.answer-btn{margin-left:auto;padding:5px 10px;border:0;border-radius:999px;background:var(--hwang);color:#2b2520;font-weight:800;font-size:.82rem;white-space:nowrap;box-shadow:0 2px 0 #a67c12}
+.answered-badge{margin-left:auto;padding:4px 10px;border-radius:999px;background:#efe5cf;color:var(--ju);font-weight:800;font-size:.8rem;white-space:nowrap}
