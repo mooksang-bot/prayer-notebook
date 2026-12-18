@@ -1137,8 +1137,16 @@ if (masterMode && sharedDb) {
     // 마스터: 기도의 동역자 삭제(등록 정보만 지움, 올린 중보 글은 남음)
     for (const del of box.querySelectorAll('.partner-del')) del.onclick = async () => {
       const name = del.dataset.name;
-      if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름과 비밀번호로 들어올 수 없어요.')) return;
-      try { await sharedDb.doc('partners/' + docKey(personKey(name))).delete(); } catch { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름으로 들어올 수 없고, 올린 중보 기도도 모두 지워져요.')) return;
+      try {
+        await sharedDb.doc('partners/' + docKey(personKey(name))).delete();
+        // 그 동역자가 올린 중보 기도·개인 기도 내용도 모두의 화면에서 지운다
+        for (const col of ['requests', 'notes']) {
+          const docs = (await sharedDb.collection(col).get()).docs.filter(d => personKey(d.data().name ?? '') === personKey(name));
+          await Promise.all(docs.map(d => sharedDb.doc(col + '/' + d.id).delete()));
+        }
+      } catch { alert('삭제하지 못했어요. 인터넷 연결을 확인해 주세요.'); return; }
+      window.loadTogether?.();
       show();
     };
   };
