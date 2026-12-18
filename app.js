@@ -1316,7 +1316,7 @@ async function openMine() {
         li.append(b);
       }
       return li;
-    }) : [element('li', empty, 'together-empty')]));
+    }) : empty ? [element('li', empty, 'together-empty')] : []));
     return ul;
   };
   const btn = (text, cls, onclick) => { const b = element('button', text, 'status-close ' + cls); b.type = 'button'; b.onclick = onclick; return b; };
