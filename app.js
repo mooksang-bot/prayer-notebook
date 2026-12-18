@@ -1368,3 +1368,12 @@ function fireworks(text = '🎉 모두 기도했어요! 🎉') {
   document.body.append(msg);
   setTimeout(() => msg.remove(), 2600);
 }
+
+// 메뉴 맨 끝 「홈으로」: 처음 입장 화면으로
+{
+  const home = element('a', '', 'nav-add nav-home');
+  home.href = '#';
+  home.innerHTML = '<span aria-hidden="true">⌂</span> 홈으로';
+  home.addEventListener('click', event => { event.preventDefault(); scrollTo(0, 0); document.querySelector('.brand-mark')?.click(); });
+  document.querySelector('.navigation').append(home);
+}
