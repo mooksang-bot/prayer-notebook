@@ -1126,7 +1126,7 @@ if (masterMode && sharedDb) {
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
       '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
-      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비밀번호</th><th></th></tr>' +
+      (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비번</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
           [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') +
           '<td><button type="button" class="text-button partner-del" data-name="' + element('span', r.name).innerHTML.replace(/"/g, '&quot;') + '">삭제</button></td></tr>').join('') + '</table>'
