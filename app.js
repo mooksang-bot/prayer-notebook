@@ -457,6 +457,13 @@ function renderToday() {
   byId('journey-verse').textContent = prayer.verse;
   byId('journey-title').textContent = prayer.scene;
   byId('journey-text').textContent = prayer.story;
+  // 7번 화면: 배경 그림 위에 오늘의 말씀 한 줄을 크게
+  {
+    let hero = journey.querySelector('.hero-verse');
+    if (!hero) { hero = element('div', '', 'hero-verse'); journey.append(hero); }
+    const v = dailyVerse(period ?? 'morning', date);
+    hero.replaceChildren(element('span', '✝', 'hero-cross'), element('p', v?.text ?? prayer.verse, 'hero-text'), element('cite', v?.reference ?? '', 'hero-ref'));
+  }
   byId('devotion').hidden = !period;
   visiblePerson = undefined;
   if (!period) return;

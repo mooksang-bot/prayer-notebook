@@ -1130,3 +1130,11 @@ input,textarea,select{background:#fffdf5!important;color:#1d1a14!important;borde
 .navigation{background:linear-gradient(180deg,#1d3270,#0d1838)!important;border-top:2px solid var(--gold)!important}
 .notice,.period-notice{color:var(--gold2)!important}
 .gate-verse cite{display:table!important;margin:10px auto 0!important}
+/* 7번 화면: 자연 배경 전체 + 말씀 한 줄 크게 */
+.journey{height:min(72svh,620px)!important;border:2px solid var(--gold)!important;border-radius:26px!important;box-shadow:0 5px 0 #a7801f,0 12px 22px rgba(0,0,0,.4)!important}
+.journey .scene-art img{width:100%;height:100%;object-fit:cover}
+.journey .scene-fire,.journey .sparkles,.journey .pillar-embers,.journey .ember{display:none!important}
+.hero-verse{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 22px;text-align:center;background:linear-gradient(180deg,rgba(10,20,50,.15) 0%,rgba(10,20,50,.35) 45%,rgba(10,20,50,.6) 100%);color:#fff}
+.hero-cross{font-size:2rem;color:#ffd45e;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.hero-text{margin:0;max-width:22ch;font-size:clamp(1.35rem,6.4vw,2rem);font-weight:800;line-height:1.55;word-break:keep-all;color:#fff!important;text-shadow:0 2px 4px rgba(0,0,0,.65),0 0 18px rgba(0,0,0,.45)}
+.hero-ref{padding:5px 16px;border-radius:999px;background:#e0b347;color:#14244f!important;font-style:normal;font-weight:800;font-size:1rem}
