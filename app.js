@@ -1341,8 +1341,11 @@ for (const [cls, share] of [['.note-save', false], ['.note-share', true]]) noteD
 
 // 모든 버튼: 누르면 녹색 ✔ 가 잠깐 떠오른다(눌렸다는 표시)
 document.addEventListener('click', event => {
+  // 상자(기도제목 카드·중보 글)를 눌러도 물방울 소리
+  if (!event.target.closest('button, a, [role=button]') && event.target.closest('.people-list .card, .together-list li')) { playDrop(); return; }
   const target = event.target.closest('button, a, [role=button]');
   if (!target) return;
+  playDrop(); // 모든 버튼: 물방울 소리
   const box = target.getBoundingClientRect();
   const tick = element('span', '✔', 'tap-check');
   tick.style.left = Math.min(innerWidth - 34, box.right - 16) + 'px';
