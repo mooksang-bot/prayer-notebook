@@ -1164,8 +1164,25 @@ if (sharedDb) {
   const load = async () => {
     let rows;
     try { rows = (await sharedDb.collection('requests').get()).docs.map(d => ({ ...d.data(), id: d.id })); } catch { return; }
+    // 글을 누르면 녹색 ✔ (오늘 날짜로 휴대폰에 저장), 모두 체크하면 축포 + 메뉴 「중보 기도」 완료 표시
+    const doneKey = 'my-prayer-notebook:together:' + notebookClock().date;
+    let checked = new Set();
+    try { checked = new Set(JSON.parse(localStorage.getItem(doneKey)) ?? []); } catch {}
+    const allDone = () => rows.length > 0 && rows.every(r => checked.has(r.id));
+    const markNav = () => document.querySelector('.nav-pray')?.classList.toggle('pray-complete', allDone());
+    markNav();
     list.replaceChildren(...rows.sort((a, b) => b.at - a.at).map(r => {
       const li = element('li');
+      li.classList.toggle('prayed', checked.has(r.id));
+      li.addEventListener('click', event => {
+        if (event.target.closest('button')) return;
+        const was = allDone();
+        checked.has(r.id) ? checked.delete(r.id) : checked.add(r.id);
+        try { localStorage.setItem(doneKey, JSON.stringify([...checked])); } catch {}
+        li.classList.toggle('prayed', checked.has(r.id));
+        markNav();
+        if (!was && allDone()) { fireworks('🎉 모두 중보했어요! 🎉'); playDrop(true); }
+      });
       li.append(element('strong', r.name + (r.job ? ' ' + r.job : '')), element('p', r.text));
       // 함께 기도합니다: 누른 사람 이름을 모아 수를 보여 준다
       const prayed = r.prayed ?? [];
@@ -1328,7 +1345,7 @@ document.addEventListener('click', event => {
 }, true);
 
 // 모두 기도하면 축포
-function fireworks() {
+function fireworks(text = '🎉 모두 기도했어요! 🎉') {
   const colors = ['#ff4f8b', '#ffd84f', '#4fffb0', '#4fc3ff', '#c39bff', '#ff9f43'];
   for (let burst = 0; burst < 3; burst++) setTimeout(() => {
     const x = innerWidth * (0.2 + 0.3 * burst), y = innerHeight * (0.3 + 0.1 * (burst % 2));
@@ -1340,7 +1357,7 @@ function fireworks() {
       setTimeout(() => p.remove(), 1600);
     }
   }, burst * 350);
-  const msg = element('div', '🎉 모두 기도했어요! 🎉', 'firework-msg');
+  const msg = element('div', text, 'firework-msg');
   document.body.append(msg);
   setTimeout(() => msg.remove(), 2600);
 }
