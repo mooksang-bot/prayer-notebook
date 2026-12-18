@@ -725,7 +725,7 @@ form textarea { resize: vertical; }
 /* ===== 부모님 테마(45~55세): 따뜻한 한지색, 짙은 숲색·금색, 큰 글씨, 반짝임 줄임 ===== */
 :root{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:120%;--ink:#2b2823;--muted:#5d564b;--purple:#2f5d50;--soft-purple:#e8efe9;--line:#e3d9c6;--surface:#fffdf8;background:#f6f0e4}
 body{background:linear-gradient(180deg,#f7f1e5 0%,#f3ecdf 60%,#efe6d4 100%);line-height:1.6}
-h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em}
+h1,h2,.brand-label,.dialog-heading h2,.gate-box h1{font-family:"Noto Sans KR",sans-serif;font-weight:700;letter-spacing:-.01em}
 .app-header{background:#fffaf0;border-bottom:2px solid #d9c9a8}
 .navigation a{color:#3f3a31}
 .navigation a[data-active]{color:#fff;background:#2f5d50}
