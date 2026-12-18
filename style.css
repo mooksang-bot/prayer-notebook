@@ -1182,3 +1182,13 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .gate-verse cite{background:none!important;color:var(--ju)!important;padding:0!important}
 .edit-badge{font-family:inherit}
 .gate-box{padding:20px 16px!important}
+/* 입장 화면: 휴대폰 한 화면에 다 들어오게 */
+.gate{overflow-y:auto!important;align-items:flex-start!important;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + 12px)!important}
+.gate-box{margin:auto!important;width:min(100%,420px)!important;padding:14px 12px!important}
+.gate-box h1{font-size:clamp(1.35rem,6.2vw,1.8rem)!important;margin:0 0 10px!important}
+.gate-verse{font-size:clamp(.82rem,3.9vw,1rem)!important;line-height:1.55!important;padding:10px 8px!important;margin:0 0 12px!important;white-space:nowrap}
+.gate-icons{gap:10px!important}
+.gate-icons .gate-pic{aspect-ratio:4/3!important}
+.gate-icons button[data-role]{font-size:clamp(.95rem,4.4vw,1.1rem)!important;padding-bottom:8px!important;gap:6px!important}
+.gate-partners>span{padding:9px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
+.gate-icons .gate-partners .gate-view{padding:10px!important;font-size:clamp(.92rem,4.2vw,1.05rem)!important}
