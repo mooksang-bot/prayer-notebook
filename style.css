@@ -1130,3 +1130,54 @@ input,textarea,select{background:#fffdf5!important;color:#1d1a14!important;borde
 .navigation{background:linear-gradient(180deg,#1d3270,#0d1838)!important;border-top:2px solid var(--gold)!important}
 .notice,.period-notice{color:var(--gold2)!important}
 .gate-verse cite{display:table!important;margin:10px auto 0!important}
+/* ===================== 심플 2D 한국풍 테마 (한지 + 먹 + 단청) ===================== */
+:root{--hanji:#f6f0e2;--hanji2:#fffaf0;--ink:#2b2520;--jjok:#2b4c7e;--jjok2:#1f3a63;--ju:#b8402e;--hwang:#d9a521;--nok:#3b7d4f;--line:#cbb994}
+html,body{background:var(--hanji) repeating-linear-gradient(0deg,transparent 0 46px,rgba(150,120,70,.05) 46px 47px)!important;color:var(--ink)!important}
+.gate{background:var(--hanji)!important}
+/* 위 제목 줄: 단청 띠 */
+.app-header{background:var(--hanji2)!important;border-bottom:0!important;box-shadow:none!important;background-image:linear-gradient(90deg,var(--jjok) 0 25%,var(--ju) 25% 50%,var(--hwang) 50% 75%,var(--nok) 75%)!important;background-size:100% 4px!important;background-repeat:no-repeat!important;background-position:bottom!important}
+.brand,.brand-label,#brand-title,#notebook-name{color:var(--ink)!important}
+h1,h2,h3,.gate-box h1,#brand-title{font-family:'Gowun Batang','Noto Sans KR',serif!important}
+/* 창·상자: 한지 카드 + 먹선 */
+.card,.people-list .card,.status-dialog,dialog,#person-dialog,#name-dialog,#meditation-dialog,.gate-box,.gate-verse,.journey-copy,.page-heading,.periods button,.periods .period{
+  background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;
+  box-shadow:0 2px 0 rgba(43,37,32,.08)!important;animation:none!important;filter:none!important;transform:none!important}
+.card h1,.card h2,.card h3,dialog h1,dialog h2,dialog h3,.gate-box h1,.page-heading h1,.page-heading a,.person-heading h2,.together-list strong,.partner-row strong,.status-dialog th,.card-heading h2,.journey-copy p:first-child{color:var(--jjok2)!important}
+#meditation-reference,.reading .eyebrow{color:var(--ju)!important}
+.prayer-text,.prayer-text *,.card li,.card p,.status-dialog td,.journey-copy,.mine-list li,.together-list p{color:var(--ink)!important}
+.person-day,.status-date,.status-help,.together-empty,.partner-row span,.period-status{color:#7a6a52!important}
+.card-icon{background:#efe5cf!important;color:var(--ju)!important}
+.together-list li,.mine-list li{background:#fbf5e8!important;border:1px solid var(--line)!important;border-left:4px solid var(--ju)!important;box-shadow:none!important;transform:none!important}
+.status-dialog th,.status-dialog td{border-color:#e3d6bb!important}
+.status-dialog .ok{color:var(--nok)!important}.status-dialog .part{color:var(--hwang)!important}
+input,textarea,select{background:#fff!important;color:var(--ink)!important;border:1.5px solid var(--line)!important}
+/* 버튼: 쪽빛 단색, 평면 */
+.navigation a:not(.pray-complete),.navigation .nav-add:not(.pray-complete),.navigation .nav-home,.text-button,.together-pray,.gate-back,.gate-back2,.together-del,.primary-button,.status-close,#person-dialog .primary-button,.gate-choice [data-mode],.gate-icons .gate-partners .gate-view{
+  background:var(--jjok)!important;color:#fff!important;border:0!important;border-radius:12px!important;text-shadow:none!important;
+  box-shadow:0 2px 0 var(--jjok2)!important;transform:none!important;animation:none!important;font-weight:700!important}
+.navigation a[data-active]:not(.pray-complete){background:var(--jjok2)!important;box-shadow:inset 0 -3px 0 var(--hwang)!important}
+.text-button,.together-del{background:#efe5cf!important;color:var(--jjok2)!important;box-shadow:none!important}
+.remove-button,.together-del{color:var(--ju)!important}
+.navigation .nav-home{background:#6b5a3e!important;box-shadow:0 2px 0 #4e4130!important}
+.note-share,.gate-choice [data-mode="join"]{background:var(--ju)!important;color:#fff!important;box-shadow:0 2px 0 #8a2e20!important}
+.status-close.mine-close{background:#8a7d66!important;box-shadow:0 2px 0 #6b604d!important}
+.together-pray{background:#fff!important;color:var(--jjok)!important;border:1.5px solid var(--jjok)!important;box-shadow:none!important}
+.together-pray.done{background:var(--jjok)!important;color:#fff!important}
+.primary-button:active,.status-close:active,.navigation a:active,.text-button:active,.gate-choice [data-mode]:active{transform:translateY(2px)!important;box-shadow:none!important}
+/* 완료 표시: 붉은 도장(낙관) 느낌 */
+.navigation a.pray-complete,.periods .period-complete{background:var(--ju)!important;color:#fff!important;border:2px solid #fff3e0!important;outline:2px solid var(--ju);box-shadow:none!important;text-shadow:none!important;transform:none!important;animation:none!important}
+.periods .period-complete *,.periods .period-complete .period-status{color:#fff!important}
+/* 체크한 카드: 초록 선 */
+.people-list .card.prayed,.together-list li.prayed{border-color:var(--nok)!important;box-shadow:0 0 0 2px var(--nok)!important;transform:none!important}
+.people-list .card.prayed::after,.together-list li.prayed::after{background:var(--nok)!important;box-shadow:none!important}
+/* 아래 메뉴 바탕 */
+.navigation{background:var(--hanji2)!important;border-top:1.5px solid var(--line)!important;box-shadow:0 -2px 8px rgba(43,37,32,.06)!important}
+.notice,.period-notice{color:var(--ju)!important}
+/* 입장 화면 */
+.gate-icons button[data-role]{background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;box-shadow:0 2px 0 rgba(43,37,32,.08)!important;animation:none!important;transform:none!important}
+.gate-partners>span{background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;text-shadow:none!important;animation:none!important;box-shadow:none!important}
+.gate-partners>span b{color:var(--ju)!important}
+.gate-partners>span::before,.gate-verse::before{display:none!important}
+.gate-verse{border-left:4px solid var(--ju)!important;font-weight:600!important}
+.gate-verse cite{background:none!important;color:var(--ju)!important;padding:0!important}
+.edit-badge{font-family:inherit}
