@@ -1088,3 +1088,44 @@ dialog .tap-check{position:fixed}
   box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 0 10px rgba(255,207,74,.55),0 7px 10px rgba(10,20,50,.3)!important}
 .navigation a.pray-complete::after,.periods .period-complete::after{display:none!important}
 .periods .period-complete *,.periods .period-complete .period-status{color:#ffd45e!important}
+/* ===================== 전체 9번 테마: 남색 + 금테 (첫 화면부터 모든 창) ===================== */
+:root{--n1:#2c4688;--n2:#1d3270;--n3:#14244f;--gold:#e0b347;--gold2:#ffd45e;--ink:#fff3c8}
+html,body{background:radial-gradient(circle at 20% 10%,#ffd45e22 0 1px,transparent 2px) 0 0/90px 90px,radial-gradient(circle at 70% 60%,#ffffff1c 0 1px,transparent 2px) 0 0/130px 130px,linear-gradient(180deg,#14244f,#0d1838)!important;color:var(--ink)!important}
+.app-header{background:linear-gradient(180deg,#1d3270,#14244f)!important;border-bottom:2px solid var(--gold)!important;box-shadow:0 3px 0 #a7801f,0 6px 14px rgba(0,0,0,.35)!important}
+.brand,.brand-label,#brand-title,#notebook-name{color:var(--gold2)!important}
+/* 창·상자 */
+.card,.people-list .card,.status-dialog,dialog,#person-dialog,#name-dialog,#meditation-dialog,.gate-box,.gate-verse,.journey-copy,.page-heading,.periods button,.periods .period{
+  background:linear-gradient(180deg,var(--n1) 0%,var(--n2) 50%,var(--n3) 100%)!important;
+  color:var(--ink)!important;
+  border:2px solid var(--gold)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.22),inset 0 -2px 0 rgba(0,0,0,.25),0 5px 0 #a7801f,0 9px 16px rgba(0,0,0,.35)!important;
+  animation:none!important;filter:none!important}
+.gate{background:radial-gradient(circle at 20% 10%,#ffd45e22 0 1px,transparent 2px) 0 0/90px 90px,linear-gradient(180deg,#14244f,#0d1838)!important}
+/* 글씨 */
+.card *,.status-dialog *,dialog *,.gate-box *,.journey-copy *,.page-heading *,.periods button *{color:inherit}
+.card h1,.card h2,.card h3,dialog h1,dialog h2,dialog h3,.gate-box h1,.page-heading h1,.page-heading a,.person-heading h2,.together-list strong,.partner-row strong,.status-dialog th,#meditation-reference,.card-heading h2,.reading .eyebrow,.journey-copy p:first-child{color:var(--gold2)!important}
+.prayer-text,.prayer-text *,.card li,.card p,.status-dialog td,.journey-copy,.mine-list li,.together-list p{color:var(--ink)!important}
+.person-day,.status-date,.status-help,.together-empty,.partner-row span,.period-status{color:#c9d3f5!important}
+.card-icon{background:rgba(255,212,94,.15)!important;color:var(--gold2)!important}
+/* 목록 안 작은 항목 */
+.together-list li,.mine-list li{background:rgba(255,255,255,.08)!important;border:1px solid rgba(224,179,71,.5)!important;border-left:4px solid var(--gold)!important;box-shadow:0 3px 0 rgba(0,0,0,.25)!important}
+.status-dialog th,.status-dialog td{border-color:rgba(224,179,71,.35)!important}
+.status-dialog .ok{color:#5dff9c!important}.status-dialog .part{color:var(--gold2)!important}
+/* 입력칸은 밝게(잘 보이게) */
+input,textarea,select{background:#fffdf5!important;color:#1d1a14!important;border:2px solid var(--gold)!important}
+/* 큰 버튼도 9번 */
+.primary-button,.status-close,#person-dialog .primary-button,.gate-choice [data-mode],.gate-icons .gate-partners .gate-view{
+  background:linear-gradient(180deg,#3a5aa0 0%,#22397a 45%,#16285a 100%)!important;color:#fff3c8!important;border:2px solid var(--gold)!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.45);box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 7px 10px rgba(0,0,0,.3)!important;animation:none!important}
+.note-share,.gate-choice [data-mode="join"]{background:linear-gradient(180deg,#f2cf6a,#d6a23a 55%,#b98222)!important;color:#14244f!important;text-shadow:none}
+/* 입장 화면 */
+.gate-icons button[data-role]{background:var(--n2)!important;color:var(--gold2)!important}
+.gate-partners>span{background:linear-gradient(180deg,var(--n1),var(--n3))!important;color:var(--ink)!important;text-shadow:none!important;border:2px solid var(--gold)!important;animation:none!important}
+.gate-partners>span b{color:var(--gold2)!important;text-shadow:none!important}
+.gate-partners>span::after,.gate-icons .gate-partners .gate-view::after,.gate-verse::after{display:none!important}
+.gate-verse cite{background:var(--gold)!important;color:#14244f!important;text-shadow:none!important;animation:none!important}
+/* 선택된 아침·점심·저녁 */
+.periods button[aria-pressed="true"]:not(.period-complete),.periods .period-active{border-color:var(--gold2)!important;box-shadow:0 0 0 2px var(--gold2),0 5px 0 #a7801f!important}
+/* 아래 메뉴 바탕 */
+.navigation{background:linear-gradient(180deg,#1d3270,#0d1838)!important;border-top:2px solid var(--gold)!important}
+.notice,.period-notice{color:var(--gold2)!important}
