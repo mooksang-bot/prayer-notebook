@@ -508,6 +508,8 @@ function togglePrayed(person, card) {
 function renderPeople() {
   const { date: todayDate } = notebookClock();
   const prayedNow = new Set(checkedFor(state, todayDate, prayPeriod()));
+  // 지금 기도 시간을 모두 마치면 메뉴 「아침 기도」 버튼도 블링블링 완료
+  byId('prayer-nav')?.classList.toggle('pray-complete', !!state.completions?.[todayDate]?.includes(prayPeriod()));
   const cards = state.people.map(person => {
     const card = element('li', '', 'card');
     card.classList.toggle('prayed', prayedNow.has(person.id));
