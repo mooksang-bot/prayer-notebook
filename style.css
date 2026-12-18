@@ -1015,3 +1015,15 @@ dialog .tap-check{position:fixed}
 #prayer-nav.pray-complete #prayer-nav-label::after{content:" ✓"}
 @media (max-width:650px){.navigation:has(.nav-home){grid-template-columns:repeat(3,1fr)!important}}
 .navigation .nav-home{background:linear-gradient(180deg,#6b5a3e,#4e4130)!important}
+/* 완료된 박스: 2.5D(입체로 떠오른 상자) */
+.navigation a.pray-complete,.periods .period-complete{
+  animation:bling-bg 5s linear infinite!important;
+  border:2px solid #fff6c9!important;
+  transform:translateY(-4px) perspective(400px) rotateX(8deg);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.12),0 6px 0 #b8893b,0 6px 0 2px #8a6420,0 12px 18px rgba(80,50,10,.35)!important}
+.people-list .card.prayed,.together-list li.prayed{
+  transform:translateY(-4px);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.8),0 6px 0 #1d8a4e,0 6px 0 2px #146b3b,0 14px 20px rgba(20,90,50,.28)!important;
+  transition:transform .2s,box-shadow .2s}
+.people-list .card.prayed::after,.together-list li.prayed::after{box-shadow:0 3px 0 #146b3b,0 5px 8px rgba(0,0,0,.25)!important}
+@media (prefers-reduced-motion:reduce){.navigation a.pray-complete,.periods .period-complete{animation:none!important}}
