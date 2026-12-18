@@ -1204,3 +1204,4 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .status-dialog .status-close{padding:10px!important}
 .gate-error{white-space:pre-line!important;word-break:keep-all!important;font-size:clamp(.88rem,4vw,1rem)!important;line-height:1.5!important;margin:4px 0 12px!important;color:var(--ju)!important;text-align:center}
 .gate-title{font-size:clamp(1.1rem,5.4vw,1.4rem)!important;white-space:nowrap}
+.gate-choice [data-mode="login"]{background:var(--nok)!important;color:#fff!important;box-shadow:0 2px 0 #2a5c39!important}
