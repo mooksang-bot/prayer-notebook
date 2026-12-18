@@ -645,6 +645,8 @@ async function verifyOwner(name) {
   const id = personKey(name);
   const remembered = 'my-prayer-notebook:verified:' + id;
   try { if (localStorage.getItem(remembered) === '1') return true; } catch {}
+  // 동역자로 이름·비밀번호를 넣고 들어왔으면 자기 기도제목은 다시 묻지 않는다
+  try { if (sessionStorage.getItem('my-prayer-notebook:partner') === id) return true; } catch {}
   if (!sharedDb) return false;
   const hash = async pw => [...new Uint8Array(await crypto.subtle.digest('SHA-256',
     new TextEncoder().encode('prayer-notebook:' + id + ':' + pw)))].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -1054,6 +1056,7 @@ window.addEventListener('focus', refreshMeditation);
         }
       } catch { return gateError('인터넷 연결을 확인하고 다시 눌러 주세요.'); }
       update(data => { data.name = name; });
+      try { sessionStorage.setItem('my-prayer-notebook:partner', personKey(name)); } catch {}
     } else if (await sha(pw) !== HASH[role]) {
       gateError('비밀번호가 맞지 않아요.');
       input.select();
