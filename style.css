@@ -1137,7 +1137,7 @@ html,body{background:var(--hanji) repeating-linear-gradient(0deg,transparent 0 4
 /* 위 제목 줄: 단청 띠 */
 .app-header{background:var(--hanji2)!important;border-bottom:0!important;box-shadow:none!important;background-image:linear-gradient(90deg,var(--jjok) 0 25%,var(--ju) 25% 50%,var(--hwang) 50% 75%,var(--nok) 75%)!important;background-size:100% 4px!important;background-repeat:no-repeat!important;background-position:bottom!important}
 .brand,.brand-label,#brand-title,#notebook-name{color:var(--ink)!important}
-h1,h2,h3,.gate-box h1,#brand-title{font-family:'Gowun Batang','Noto Sans KR',serif!important}
+h1,h2,h3,.gate-box h1,#brand-title{font-family:'Noto Sans KR',sans-serif!important}
 /* 창·상자: 한지 카드 + 먹선 */
 .card,.people-list .card,.status-dialog,dialog,#person-dialog,#name-dialog,#meditation-dialog,.gate-box,.gate-verse,.journey-copy,.page-heading,.periods button,.periods .period{
   background:var(--hanji2)!important;color:var(--ink)!important;border:1.5px solid var(--line)!important;border-radius:16px!important;
