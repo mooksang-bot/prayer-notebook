@@ -1181,3 +1181,4 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .gate-verse{border-left:4px solid var(--ju)!important;font-weight:600!important}
 .gate-verse cite{background:none!important;color:var(--ju)!important;padding:0!important}
 .edit-badge{font-family:inherit}
+.gate-box{padding:20px 16px!important}
