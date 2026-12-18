@@ -1047,9 +1047,9 @@ window.addEventListener('focus', refreshMeditation);
       const ref = sharedDb.doc('partners/' + docKey(personKey(name)));
       try {
         const saved = (await ref.get()).data();
-        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요. 뒤로 가서 「내 이름과 비번으로 들어가기」를 눌러 주세요.');
-        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요. 뒤로 가서 「기도의 동역자 등록하기」를 먼저 해 주세요.');
-        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요. 잊으셨으면 마스터께 물어 주세요.'); }
+        if (mode === 'join' && saved) return gateError('이미 등록된 이름이에요.\n뒤로 가서 「들어가기」를 눌러 주세요.');
+        if (mode === 'login' && !saved) return gateError('등록된 이름이 없어요.\n뒤로 가서 「등록하기」를 먼저 해 주세요.');
+        if (saved && saved.pw !== pw) { input.select(); return gateError('비밀번호가 맞지 않아요.\n잊으셨으면 마스터께 물어 주세요.'); }
         if (!saved) {
           if (!jobInput.value.trim()) return gateError('직분을 넣어 주세요.');
           await ref.set({ name, job: jobInput.value.trim(), pw, at: Date.now() });
