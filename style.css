@@ -1075,3 +1075,16 @@ dialog .tap-check{position:fixed}
 /* 휴대폰 최적화: 무거운 효과 끄기 (상자 빛 필터·버튼 빛줄기) */
 .card,.status-dialog,.gate-box,.gate-verse{animation:none!important;filter:none!important}
 .primary-button,.status-close{animation:none!important}
+/* 완료된 박스도 9번(남색+금테) 스타일: 금테 더 두껍고 금빛 글씨, 별 장식 */
+.navigation a.pray-complete,.periods .period-complete{
+  background:radial-gradient(circle at 14% 30%,#ffd45e 0 1.5px,transparent 2px),radial-gradient(circle at 86% 70%,#ffd45e 0 1.5px,transparent 2px),radial-gradient(circle at 75% 22%,#fff3c8 0 1px,transparent 1.5px),linear-gradient(180deg,#3a5aa0 0%,#22397a 45%,#16285a 100%)!important;
+  background-size:auto!important;
+  color:#ffd45e!important;
+  border:3px solid #ffcf4a!important;
+  text-shadow:0 1px 1px rgba(0,0,0,.5);
+  font-weight:900!important;
+  animation:none!important;
+  transform:translateY(-2px)!important;
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 4px 0 #a7801f,0 0 10px rgba(255,207,74,.55),0 7px 10px rgba(10,20,50,.3)!important}
+.navigation a.pray-complete::after,.periods .period-complete::after{display:none!important}
+.periods .period-complete *,.periods .period-complete .period-status{color:#ffd45e!important}
