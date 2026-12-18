@@ -1011,5 +1011,4 @@ dialog .tap-check{position:fixed}
 .together-list li.prayed::after{content:"✔";position:absolute;right:10px;bottom:10px;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:21px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tapcheck-in .35s ease-out}
 /* 모두 중보하면 메뉴 「중보 기도」 블링블링 완료 */
 .navigation a.nav-pray.pray-complete{overflow:hidden!important;border:3px solid #ffd84f!important;background:linear-gradient(120deg,#ff4f8b,#ffb84f,#2a8a68,#4fc3ff,#ff4f8b)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite,gate-neon 3s linear infinite!important}
-.navigation a.nav-pray.pray-complete::before{content:"✓ ";font-weight:900}
 .navigation a.nav-pray.pray-complete::after{content:""!important;display:block!important;position:absolute;inset:0 auto 0 -60%!important;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.75),transparent)!important;transform:skewX(-20deg);animation:bling-shine 2.4s ease-in-out infinite!important;font-size:0!important}

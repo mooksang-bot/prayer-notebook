@@ -1169,7 +1169,12 @@ if (sharedDb) {
     let checked = new Set();
     try { checked = new Set(JSON.parse(localStorage.getItem(doneKey)) ?? []); } catch {}
     const allDone = () => rows.length > 0 && rows.every(r => checked.has(r.id));
-    const markNav = () => document.querySelector('.nav-pray')?.classList.toggle('pray-complete', allDone());
+    const markNav = () => {
+      const nav = document.querySelector('.nav-pray');
+      if (!nav) return;
+      nav.classList.toggle('pray-complete', allDone());
+      nav.innerHTML = allDone() ? '<span aria-hidden="true">✓</span> 중보 완료' : '<span aria-hidden="true">🙏</span> 중보 기도';
+    };
     markNav();
     list.replaceChildren(...rows.sort((a, b) => b.at - a.at).map(r => {
       const li = element('li');
