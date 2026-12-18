@@ -995,3 +995,13 @@ dialog .tap-check{position:fixed}
 .people-list .card.prayed{border-color:#22a45d!important;box-shadow:0 0 0 3px #22a45d55,0 6px 16px rgba(34,164,93,.25)!important}
 .people-list .card.prayed::after{content:"✔";position:absolute;right:12px;bottom:12px;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:#22a45d;color:#fff;font-size:24px;font-weight:900;box-shadow:0 2px 8px rgba(0,0,0,.25);animation:tapcheck-in .35s ease-out}
 @keyframes tapcheck-in{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+/* 축포 */
+.firework{position:fixed;z-index:2147483645;width:9px;height:9px;border-radius:50%;pointer-events:none;animation:firework 1.5s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes firework{0%{transform:translate(0,0) scale(1.4);opacity:1}80%{opacity:1}100%{transform:translate(var(--dx),calc(var(--dy) + 120px)) scale(.4);opacity:0}}
+.firework-msg{position:fixed;z-index:2147483646;left:50%;top:40%;transform:translate(-50%,-50%);padding:16px 26px;border-radius:999px;background:linear-gradient(120deg,#ff4f8b,#ffb84f,#4fc38a,#4fc3ff);color:#fff;font-size:clamp(1.2rem,6vw,1.6rem);font-weight:900;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.35);box-shadow:0 8px 30px rgba(0,0,0,.3);pointer-events:none;animation:fwmsg 2.6s ease-out forwards}
+@keyframes fwmsg{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{transform:translate(-50%,-50%) scale(1.1);opacity:1}25%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
+/* 완료한 아침·점심·저녁 상자 블링블링 */
+.periods button.period-complete,.periods .period-complete{position:relative;overflow:hidden;border:3px solid #ffd84f!important;background:linear-gradient(120deg,#fff3c4,#ffe0f0,#d9fff0,#dff3ff,#fff3c4)!important;background-size:300% 100%!important;animation:bling-bg 5s linear infinite,gate-neon 3s linear infinite}
+.periods .period-complete::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.8),transparent);transform:skewX(-20deg);animation:bling-shine 2.4s ease-in-out infinite;pointer-events:none}
+.periods .period-complete .period-status{color:#17804f!important;font-weight:900}
+@media (prefers-reduced-motion:reduce){.periods .period-complete,.periods .period-complete::after{animation:none!important}}

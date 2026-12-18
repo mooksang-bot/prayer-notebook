@@ -493,16 +493,17 @@ function prayPeriod() {
 function togglePrayed(person, card) {
   const { date } = notebookClock();
   const key = prayPeriod();
-  let on = false;
+  let on = false, finished = false;
   update(data => {
     const checks = checkedFor(data, date, key);
     on = !checks.includes(person.id);
     data.days[date] ??= {};
     data.days[date][key] = on ? [...checks, person.id] : checks.filter(id => id !== person.id);
-    if (on && allChecked(data.people, new Set(data.days[date][key]))) recordCompletion(data, date, key);
+    if (on && allChecked(data.people, new Set(data.days[date][key]))) { recordCompletion(data, date, key); finished = true; }
   });
   card.classList.toggle('prayed', on);
   reportProgress(date);
+  if (finished) { fireworks(); playDrop(true); render(); }
 }
 function renderPeople() {
   const { date: todayDate } = notebookClock();
@@ -1325,3 +1326,21 @@ document.addEventListener('click', event => {
   (target.closest('dialog[open]') ?? document.querySelector('dialog[open]') ?? document.body).append(tick); // 열린 창 위에도 보이게
   setTimeout(() => tick.remove(), 900);
 }, true);
+
+// 모두 기도하면 축포
+function fireworks() {
+  const colors = ['#ff4f8b', '#ffd84f', '#4fffb0', '#4fc3ff', '#c39bff', '#ff9f43'];
+  for (let burst = 0; burst < 3; burst++) setTimeout(() => {
+    const x = innerWidth * (0.2 + 0.3 * burst), y = innerHeight * (0.3 + 0.1 * (burst % 2));
+    for (let i = 0; i < 40; i++) {
+      const p = element('span', '', 'firework');
+      const angle = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 160;
+      p.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--dx:${Math.cos(angle) * dist}px;--dy:${Math.sin(angle) * dist}px`;
+      document.body.append(p);
+      setTimeout(() => p.remove(), 1600);
+    }
+  }, burst * 350);
+  const msg = element('div', '🎉 모두 기도했어요! 🎉', 'firework-msg');
+  document.body.append(msg);
+  setTimeout(() => msg.remove(), 2600);
+}
