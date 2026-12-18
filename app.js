@@ -485,9 +485,32 @@ function renderToday() {
   byId('start-person').hidden = true;
 }
 
+// 기도제목 카드를 누르면 녹색 ✔ (오늘·지금 기도 시간 기준, 브라우저에 저장돼 다음에 이어서)
+function prayPeriod() {
+  const { hour } = notebookClock();
+  return [...periodNames].reverse().find(key => hour >= prayers[key].opensAt) ?? periodNames[0];
+}
+function togglePrayed(person, card) {
+  const { date } = notebookClock();
+  const key = prayPeriod();
+  let on = false;
+  update(data => {
+    const checks = checkedFor(data, date, key);
+    on = !checks.includes(person.id);
+    data.days[date] ??= {};
+    data.days[date][key] = on ? [...checks, person.id] : checks.filter(id => id !== person.id);
+    if (on && allChecked(data.people, new Set(data.days[date][key]))) recordCompletion(data, date, key);
+  });
+  card.classList.toggle('prayed', on);
+  reportProgress(date);
+}
 function renderPeople() {
+  const { date: todayDate } = notebookClock();
+  const prayedNow = new Set(checkedFor(state, todayDate, prayPeriod()));
   const cards = state.people.map(person => {
     const card = element('li', '', 'card');
+    card.classList.toggle('prayed', prayedNow.has(person.id));
+    card.addEventListener('click', event => { if (!event.target.closest('button, a')) togglePrayed(person, card); });
     const heading = element('div', '', 'person-heading');
     const edit = element('button', '수정', 'text-button');
     edit.type = 'button';
