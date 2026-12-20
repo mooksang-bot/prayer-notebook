@@ -978,7 +978,12 @@ window.addEventListener('focus', refreshMeditation);
   // 응답된 기도: 첫 화면에서 모두 본다
   let answerList = [];
   const loadAnswers = async () => {
-    try { answerList = (await sharedDb.collection('answers').get()).docs.map(d => d.data()); } catch { return; }
+    // 등록된 기도의 동역자의 응답만 보인다
+    try {
+      const [a, p] = await Promise.all([sharedDb.collection('answers').get(), sharedDb.collection('partners').get()]);
+      const names = new Set(p.docs.map(d => personKey(d.data().name ?? '')));
+      answerList = a.docs.map(d => d.data()).filter(r => names.has(personKey(r.name ?? '')));
+    } catch { return; }
     gate.querySelector('.answer-count').textContent = answerList.length;
   };
   gate.querySelector('.gate-answers').addEventListener('click', async () => {
@@ -1163,7 +1168,7 @@ if (masterMode && sharedDb) {
       try {
         await sharedDb.doc('partners/' + docKey(personKey(name))).delete();
         // 그 동역자가 올린 중보 기도·개인 기도 내용도 모두의 화면에서 지운다
-        for (const col of ['requests', 'notes']) {
+        for (const col of ['requests', 'notes', 'answers']) {
           const docs = (await sharedDb.collection(col).get()).docs.filter(d => personKey(d.data().name ?? '') === personKey(name));
           await Promise.all(docs.map(d => sharedDb.doc(col + '/' + d.id).delete()));
         }
@@ -1452,8 +1457,10 @@ function fireworks(text = '🎉 모두 기도했어요! 🎉') {
 
 async function markAnswered(item) {
   if (!confirm('이 기도가 응답되었나요?\n첫 화면 「응답된 기도」에 올려 모두와 함께 감사해요.')) return;
-  let job = item.job ?? '';
-  try { if (!job) job = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data()?.job ?? ''; } catch {}
+  let partner;
+  try { partner = (await sharedDb.doc('partners/' + docKey(personKey(state.name))).get()).data(); } catch { alert('인터넷 연결을 확인해 주세요.'); return; }
+  if (!partner) { alert('응답된 기도는 기도의 동역자로 등록된 분만 올릴 수 있어요.'); return; }
+  const job = item.job || partner.job || '';
   const { id, _col, ...doc } = item;
   try {
     await sharedDb.collection('answers').add({ name: state.name, job, text: item.text, at: Date.now() });
