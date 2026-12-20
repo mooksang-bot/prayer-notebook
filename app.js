@@ -1125,6 +1125,15 @@ for (const link of document.querySelectorAll('.navigation a')) link.addEventList
   setTimeout(() => link.classList.remove('neon'), 600);
 });
 
+// 이번 주(월~일) 날짜 7개. 월요일이 되면 새 주로 초기화된다.
+function weekDates(date) {
+  const [y, m, d] = date.split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d));
+  t.setUTCDate(t.getUTCDate() - (t.getUTCDay() + 6) % 7);
+  return Array.from({ length: 7 }, (_, i) => new Date(t.getTime() + i * 864e5).toISOString().slice(0, 10));
+}
+console.assert(weekDates('2026-12-20')[0] === '2026-12-14' && weekDates('2026-12-21')[0] === '2026-12-21', 'weekDates');
+
 // 일반 입장한 사람의 오늘 아침·점심·저녁 기도 진행을 공유 저장소에 남긴다(마스터 현황 창용).
 function reportProgress(date) {
   // 마스터가 기도한 것도 현황에 남긴다
@@ -1151,8 +1160,12 @@ if (masterMode && sharedDb) {
     try {
       const all = (await sharedDb.collection('checkins').get()).docs.map(d => d.data());
       rows = all.filter(r => r.date === date);
-      // 지난 기도: 최신 날짜부터
-      past = all.filter(r => r.date < date).sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'ko'));
+      // 이번 주 기록만 남기고 지난 주 이전 기록은 지운다
+      const monday = weekDates(date)[0];
+      const old = (await sharedDb.collection('checkins').get()).docs.filter(d => (d.data().date ?? '') < monday);
+      Promise.all(old.map(d => sharedDb.doc('checkins/' + d.id).delete())).catch(() => {});
+      // 이번 주 지난 기도: 최신 날짜부터
+      past = all.filter(r => r.date < date && r.date >= monday).sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'ko'));
     } catch {}
     const who = r => element('span', r.name + (r.master ? ' 👑' : '')).outerHTML;
     const mark = (n, t) => n >= t && t ? '<b class="ok">✔</b>' : n ? '<span class="part">' + n + '/' + t + '</span>' : '<span class="no">–</span>';
@@ -1162,11 +1175,11 @@ if (masterMode && sharedDb) {
           periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
       '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
-      '<h2 class="status-sub">지난 기도 ' + past.length + '건</h2>' +
+      '<h2 class="status-sub">이번 주 지난 기도 ' + past.length + '건</h2>' +
       (past.length ? '<table><tr><th>날짜</th><th>이름</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
         past.map(r => '<tr><td>' + r.date.slice(5).replace('-', '/') + '</td><td>' + who(r) + '</td>' +
           periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
-        : '<p>지난 기도 기록이 없어요.</p>') +
+        : '<p>이번 주 지난 기도 기록이 없어요.</p>') +
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
       (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비번</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
@@ -1294,6 +1307,33 @@ if (sharedDb) {
   go.innerHTML = '<span aria-hidden="true">🙏</span> 중보 기도';
   go.addEventListener('click', event => { event.preventDefault(); load(); prayBox.showModal(); });
   (document.querySelector('.navigation .nav-add') ?? document.querySelector('.navigation').lastElementChild).after(go);
+  // 동역자 개인 창: 이번 주(월~일) 아침·점심·저녁 기도 했는지
+  const weekBox = document.createElement('dialog');
+  weekBox.className = 'status-dialog';
+  document.body.append(weekBox);
+  const showWeek = async () => {
+    const { date } = notebookClock();
+    const days = weekDates(date);
+    weekBox.innerHTML = '<h2>나의 일주일 기도</h2><p>불러오는 중…</p>';
+    if (!weekBox.open) weekBox.showModal();
+    let mine = {};
+    try {
+      for (const d of (await sharedDb.collection('checkins').get()).docs.map(x => x.data()))
+        if (personKey(d.name ?? '') === personKey(state.name || (masterMode ? '마스터' : '')) && days.includes(d.date)) mine[d.date] = d;
+    } catch {}
+    const mark = r => k => !r ? '<span class="no">–</span>' : r[k] >= r.total && r.total ? '<b class="ok">✔</b>' : r[k] ? '<span class="part">' + r[k] + '/' + r.total + '</span>' : '<span class="no">–</span>';
+    weekBox.innerHTML = '<h2>나의 일주일 기도</h2><p class="status-date">' + days[0].slice(5).replace('-', '/') + ' ~ ' + days[6].slice(5).replace('-', '/') + ' · 월요일마다 새로 시작</p>' +
+      '<table><tr><th>날짜</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
+      days.map((d, i) => '<tr' + (d === date ? ' class="today"' : '') + '><td>' + '월화수목금토일'[i] + ' ' + d.slice(5).replace('-', '/') + '</td>' +
+        (d > date ? '<td></td><td></td><td></td>' : periodNames.map(mark(mine[d])).map(f => '<td>' + f + '</td>').join('')) + '</tr>').join('') + '</table>' +
+      '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p><button type="button" class="status-close">닫기</button>';
+    weekBox.querySelector('.status-close').onclick = () => weekBox.close();
+  };
+  const weekLink = element('a', '', 'nav-add nav-week');
+  weekLink.href = '#';
+  weekLink.innerHTML = '<span aria-hidden="true">📅</span> 일주일 기도';
+  weekLink.addEventListener('click', event => { event.preventDefault(); showWeek(); });
+  go.after(weekLink);
   load();
   window.loadTogether = load;
   setInterval(load, 60_000);
