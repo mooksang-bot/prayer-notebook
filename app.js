@@ -1127,11 +1127,13 @@ for (const link of document.querySelectorAll('.navigation a')) link.addEventList
 
 // 일반 입장한 사람의 오늘 아침·점심·저녁 기도 진행을 공유 저장소에 남긴다(마스터 현황 창용).
 function reportProgress(date) {
-  if (!sharedDb || masterMode || !state.name) return;
+  // 마스터가 기도한 것도 현황에 남긴다
+  const name = state.name || (masterMode ? '마스터' : '');
+  if (!sharedDb || !name) return;
   const total = state.people.length;
-  const doc = { name: state.name, date, total, at: Date.now() };
+  const doc = { name, date, total, at: Date.now(), ...(masterMode ? { master: true } : {}) };
   for (const key of periodNames) doc[key] = checkedFor(state, date, key).length;
-  sharedDb.doc('checkins/' + date + '_' + docKey(personKey(state.name))).set(doc).catch(() => {});
+  sharedDb.doc('checkins/' + date + '_' + docKey(personKey(name))).set(doc).catch(() => {});
 }
 
 // 마스터 전용: 일반 입장한 분들의 오늘 기도 현황
@@ -1145,14 +1147,26 @@ if (masterMode && sharedDb) {
     if (!box.open) box.showModal();
     let rows = [], partners = [];
     try { partners = (await sharedDb.collection('partners').get()).docs.map(d => d.data()); } catch {}
-    try { rows = (await sharedDb.collection('checkins').get()).docs.map(d => d.data()).filter(r => r.date === date); } catch {}
+    let past = [];
+    try {
+      const all = (await sharedDb.collection('checkins').get()).docs.map(d => d.data());
+      rows = all.filter(r => r.date === date);
+      // 지난 기도: 최신 날짜부터
+      past = all.filter(r => r.date < date).sort((a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name, 'ko'));
+    } catch {}
+    const who = r => element('span', r.name + (r.master ? ' 👑' : '')).outerHTML;
     const mark = (n, t) => n >= t && t ? '<b class="ok">✔</b>' : n ? '<span class="part">' + n + '/' + t + '</span>' : '<span class="no">–</span>';
     box.innerHTML = '<h2>오늘 기도 현황</h2><p class="status-date">' + date + ' · ' + rows.length + '명</p>' +
       (rows.length ? '<table><tr><th>이름</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
-        rows.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr><td>' + element('span', r.name).outerHTML + '</td>' +
+        rows.sort((a, b) => (b.master ? 1 : 0) - (a.master ? 1 : 0) || a.name.localeCompare(b.name, 'ko')).map(r => '<tr><td>' + who(r) + '</td>' +
           periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
         : '<p>아직 오늘 기도한 분이 없어요.</p>') +
       '<p class="status-help">✔ 모두 기도 · 숫자 = 기도한 사람 수</p>' +
+      '<h2 class="status-sub">지난 기도 ' + past.length + '건</h2>' +
+      (past.length ? '<table><tr><th>날짜</th><th>이름</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
+        past.map(r => '<tr><td>' + r.date.slice(5).replace('-', '/') + '</td><td>' + who(r) + '</td>' +
+          periodNames.map(k => '<td>' + mark(r[k] || 0, r.total) + '</td>').join('') + '</tr>').join('') + '</table>'
+        : '<p>지난 기도 기록이 없어요.</p>') +
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
       (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비번</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
