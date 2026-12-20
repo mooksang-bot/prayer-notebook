@@ -1183,12 +1183,15 @@ if (masterMode && sharedDb) {
       '<h2 class="status-sub">기도의 동역자 ' + partners.length + '명</h2>' +
       (partners.length ? '<table><tr><th>이름</th><th>직분</th><th>비번</th><th></th></tr>' +
         partners.sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(r => '<tr>' +
-          [r.name, r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') +
+          '<td><button type="button" class="text-button partner-week" data-name="' + element('span', r.name).innerHTML.replace(/"/g, '&quot;') + '">' + element('span', r.name).innerHTML + '</button></td>' +
+          [r.job, r.pw].map(v => '<td>' + element('span', v || '').outerHTML + '</td>').join('') +
           '<td><button type="button" class="text-button partner-del" data-name="' + element('span', r.name).innerHTML.replace(/"/g, '&quot;') + '">삭제</button></td></tr>').join('') + '</table>'
         : '<p>아직 등록한 분이 없어요.</p>') +
       '<p class="status-help">비밀번호는 마스터 화면에만 보여요.</p><button type="button" class="status-close">닫기</button>';
     box.querySelector('.status-close').onclick = () => box.close();
     // 마스터: 기도의 동역자 삭제(등록 정보만 지움, 올린 중보 글은 남음)
+    // 동역자 이름을 누르면 그 사람의 일주일 기도
+    for (const b of box.querySelectorAll('.partner-week')) b.onclick = () => window.showWeek?.(b.dataset.name);
     for (const del of box.querySelectorAll('.partner-del')) del.onclick = async () => {
       const name = del.dataset.name;
       if (!confirm(name + ' 님을 기도의 동역자 목록에서 삭제할까요?\n삭제하면 이 이름으로 들어올 수 없고, 올린 중보 기도도 모두 지워져요.')) return;
@@ -1311,18 +1314,20 @@ if (sharedDb) {
   const weekBox = document.createElement('dialog');
   weekBox.className = 'status-dialog';
   document.body.append(weekBox);
-  const showWeek = async () => {
+  const showWeek = async (who) => {
     const { date } = notebookClock();
     const days = weekDates(date);
-    weekBox.innerHTML = '<h2>나의 일주일 기도</h2><p>불러오는 중…</p>';
+    const me = who || state.name || (masterMode ? '마스터' : '');
+    const title = who ? element('span', who).innerHTML + ' 님의 일주일 기도' : '나의 일주일 기도';
+    weekBox.innerHTML = '<h2>' + title + '</h2><p>불러오는 중…</p>';
     if (!weekBox.open) weekBox.showModal();
     let mine = {};
     try {
       for (const d of (await sharedDb.collection('checkins').get()).docs.map(x => x.data()))
-        if (personKey(d.name ?? '') === personKey(state.name || (masterMode ? '마스터' : '')) && days.includes(d.date)) mine[d.date] = d;
+        if (personKey(d.name ?? '') === personKey(me) && days.includes(d.date)) mine[d.date] = d;
     } catch {}
     const mark = r => k => !r ? '<span class="no">–</span>' : r[k] >= r.total && r.total ? '<b class="ok">✔</b>' : r[k] ? '<span class="part">' + r[k] + '/' + r.total + '</span>' : '<span class="no">–</span>';
-    weekBox.innerHTML = '<h2>나의 일주일 기도</h2><p class="status-date">' + days[0].slice(5).replace('-', '/') + ' ~ ' + days[6].slice(5).replace('-', '/') + ' · 월요일마다 새로 시작</p>' +
+    weekBox.innerHTML = '<h2>' + title + '</h2><p class="status-date">' + days[0].slice(5).replace('-', '/') + ' ~ ' + days[6].slice(5).replace('-', '/') + ' · 월요일마다 새로 시작</p>' +
       '<table><tr><th>날짜</th><th>아침</th><th>점심</th><th>저녁</th></tr>' +
       days.map((d, i) => '<tr' + (d === date ? ' class="today"' : '') + '><td>' + '월화수목금토일'[i] + ' ' + d.slice(5).replace('-', '/') + '</td>' +
         (d > date ? '<td></td><td></td><td></td>' : periodNames.map(mark(mine[d])).map(f => '<td>' + f + '</td>').join('')) + '</tr>').join('') + '</table>' +
@@ -1333,6 +1338,7 @@ if (sharedDb) {
   weekLink.href = '#';
   weekLink.innerHTML = '<span aria-hidden="true">📅</span> 일주일 기도';
   weekLink.addEventListener('click', event => { event.preventDefault(); showWeek(); });
+  window.showWeek = showWeek;
   go.after(weekLink);
   load();
   window.loadTogether = load;

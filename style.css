@@ -1214,3 +1214,4 @@ input,textarea,select{background:#fff!important;color:var(--ink)!important;borde
 .answer-btn{margin-left:auto;padding:5px 10px;border:0;border-radius:999px;background:var(--hwang);color:#2b2520;font-weight:800;font-size:.82rem;white-space:nowrap;box-shadow:0 2px 0 #a67c12}
 .answered-badge{margin-left:auto;padding:4px 10px;border-radius:999px;background:#efe5cf;color:var(--ju);font-weight:800;font-size:.8rem;white-space:nowrap}
 .status-dialog tr.today td{background:rgba(255,215,120,.25);font-weight:700}
+.partner-week{font-weight:700;text-decoration:underline;cursor:pointer}
